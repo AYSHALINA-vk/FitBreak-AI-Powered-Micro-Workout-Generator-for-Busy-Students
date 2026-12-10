@@ -1,8 +1,7 @@
 const variants = {
-  primary:
-    'bg-accent text-canvas shadow-[0_8px_28px_rgba(198,255,61,0.16)] hover:bg-accent-strong',
-  secondary: 'border border-line bg-surface text-copy hover:bg-surface-raised',
-  ghost: 'text-copy hover:bg-white/5',
+  primary: 'bg-lime text-bg shadow-[0_8px_30px_color-mix(in_srgb,var(--color-lime)_20%,transparent)] hover:brightness-105',
+  secondary: 'border border-border bg-card text-text hover:border-muted',
+  ghost: 'text-text hover:bg-card',
 }
 
 export default function Button({
@@ -14,7 +13,7 @@ export default function Button({
 }) {
   return (
     <button
-      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]} ${className}`}
+      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 !text-lg font-semibold transition duration-200 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-lime disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]} ${className}`}
       type={type}
       {...props}
     >

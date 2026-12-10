@@ -5,10 +5,10 @@ export default function Chip({
   className = '',
 }) {
   const styles = selected
-    ? 'border-accent/30 bg-accent/10 text-accent'
-    : 'border-line bg-white/[0.03] text-muted hover:border-white/20 hover:text-copy'
+    ? 'border-lime/50 bg-lime/10 text-lime'
+    : 'border-border bg-card text-muted hover:border-muted hover:text-text'
 
-  const classes = `inline-flex min-h-9 items-center justify-center rounded-full border px-3.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${styles} ${className}`
+  const classes = `inline-flex min-h-12 items-center justify-center rounded-full border px-4 text-base font-medium transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-lime disabled:cursor-not-allowed disabled:opacity-50 ${styles} ${className}`
 
   if (onClick) {
     return (

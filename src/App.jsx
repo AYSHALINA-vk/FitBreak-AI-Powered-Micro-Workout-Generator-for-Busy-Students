@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react'
+import MobileTabBar from './components/MobileTabBar.jsx'
 import { DEFAULT_PREFERENCES } from './data/preferences.js'
 import {
   createCompletedWorkoutRecord,
@@ -32,6 +33,23 @@ export default function App() {
   const [completedRecord, setCompletedRecord] = useState(null)
   const [sessionId, setSessionId] = useState('')
   const generationInFlight = useRef(false)
+
+  const navigateHome = () => setScreen('landing')
+  const navigateExercises = () => setScreen(workout ? 'workout' : 'personalisation')
+  const navigateProgress = () => setScreen('dashboard')
+  const withTabs = (content, activeTab) => (
+    <>
+      {content}
+      {screen !== 'activeWorkout' && (
+        <MobileTabBar
+          active={activeTab}
+          onHome={navigateHome}
+          onExercises={navigateExercises}
+          onProgress={navigateProgress}
+        />
+      )}
+    </>
+  )
 
   const handleWorkoutComplete = useCallback(() => {
     if (!workout || !sessionId) return
@@ -77,16 +95,17 @@ export default function App() {
   }
 
   if (screen === 'landing') {
-    return (
+    return withTabs(
       <LandingScreen
-        onProgress={() => setScreen('dashboard')}
+        onProgress={navigateProgress}
         onStart={() => setScreen('personalisation')}
-      />
+      />,
+      'home',
     )
   }
 
   if (screen === 'personalisation') {
-    return (
+    return withTabs(
       <PersonalisationScreen
         onBack={() => setScreen('landing')}
         onGenerate={handleGenerate}
@@ -94,7 +113,8 @@ export default function App() {
         generationError={screen === 'personalisation' ? generationNotice : ''}
         onPreferencesChange={setPreferences}
         preferences={preferences}
-      />
+      />,
+      'exercises',
     )
   }
 
@@ -109,32 +129,35 @@ export default function App() {
   }
 
   if (screen === 'summary' && completedRecord) {
-    return (
+    return withTabs(
       <WorkoutSummaryScreen
         onDashboard={() => setScreen('dashboard')}
         onNewWorkout={() => setScreen('landing')}
         record={completedRecord}
         storageWarning={progress.warning}
-      />
+      />,
+      'progress',
     )
   }
 
   if (screen === 'dashboard') {
-    return (
+    return withTabs(
       <DashboardScreen
         history={progress.history}
         onNewWorkout={() => setScreen('landing')}
         storageWarning={progress.warning}
-      />
+      />,
+      'progress',
     )
   }
 
-  return (
+  return withTabs(
     <WorkoutScreen
       onBack={() => setScreen('personalisation')}
       generationNotice={generationNotice}
       onStart={handleStartWorkout}
       workout={workout}
-    />
+    />,
+    'exercises',
   )
 }
