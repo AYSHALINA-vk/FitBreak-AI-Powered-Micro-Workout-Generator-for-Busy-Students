@@ -27,12 +27,13 @@ function elapsedSeconds(timer, timeline) {
   return completed + (current.durationSeconds - timer.remainingMs / 1000)
 }
 
-export default function ActiveWorkoutScreen({ onQuit, workout }) {
+export default function ActiveWorkoutScreen({ onComplete, onQuit, workout }) {
   const timeline = useMemo(() => createWorkoutTimeline(workout), [workout])
   const [timer, setTimer] = useState(() => createTimerState(timeline))
   const [quitConfirmation, setQuitConfirmation] = useState(false)
   const timerRef = useRef(timer)
   const resumeAfterQuitRef = useRef(false)
+  const completionHandledRef = useRef(false)
 
   const commitTimer = useCallback((nextTimer) => {
     timerRef.current = nextTimer
@@ -66,6 +67,13 @@ export default function ActiveWorkoutScreen({ onQuit, workout }) {
       window.removeEventListener('focus', sync)
     }
   }, [syncToNow, timer.paused, timer.completed])
+
+  useEffect(() => {
+    if (timer.completed && !timer.skippedToEnd && !completionHandledRef.current) {
+      completionHandledRef.current = true
+      onComplete()
+    }
+  }, [onComplete, timer.completed, timer.skippedToEnd])
 
   const pause = () => {
     const current = syncToNow()

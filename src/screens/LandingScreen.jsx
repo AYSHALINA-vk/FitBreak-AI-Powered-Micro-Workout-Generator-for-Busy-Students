@@ -1,5 +1,6 @@
 import {
   ArrowRight,
+  BarChart3,
   BookOpenCheck,
   Clock3,
   Footprints,
@@ -40,7 +41,7 @@ function Brand() {
   )
 }
 
-export default function LandingScreen({ onStart }) {
+export default function LandingScreen({ onProgress, onStart }) {
   return (
     <main id="top" className="min-h-svh overflow-hidden bg-canvas">
       <header className="mx-auto flex w-full max-w-7xl items-center justify-between px-5 py-5 sm:px-8 lg:px-12">
@@ -49,9 +50,15 @@ export default function LandingScreen({ onStart }) {
           <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
           Made for busy study days
         </div>
-        <Button className="min-h-10 px-4 text-xs sm:min-h-11 sm:px-5" onClick={onStart}>
-          Start now <ArrowRight aria-hidden="true" size={15} />
-        </Button>
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <Button aria-label="View progress dashboard" className="min-h-10 px-3 text-xs sm:min-h-11 sm:px-4" onClick={onProgress} variant="ghost">
+            <BarChart3 aria-hidden="true" size={16} />
+            <span className="hidden sm:inline">Progress</span>
+          </Button>
+          <Button className="min-h-10 px-4 text-xs sm:min-h-11 sm:px-5" onClick={onStart}>
+            Start now <ArrowRight aria-hidden="true" size={15} />
+          </Button>
+        </div>
       </header>
 
       <section className="relative mx-auto grid w-full max-w-7xl items-center gap-14 px-5 pb-20 pt-8 sm:px-8 sm:pt-12 md:grid-cols-[1fr_0.92fr] md:gap-8 lg:min-h-[650px] lg:px-12 lg:pb-24 lg:pt-10">

@@ -1,5 +1,10 @@
-import { useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { DEFAULT_PREFERENCES } from './data/preferences.js'
+import {
+  createCompletedWorkoutRecord,
+  loadWorkoutHistory,
+  saveCompletedWorkout,
+} from './lib/progressStorage.js'
 import {
   fallbackMessage,
   generateGeminiWorkout,
@@ -8,7 +13,14 @@ import {
 import LandingScreen from './screens/LandingScreen.jsx'
 import PersonalisationScreen from './screens/PersonalisationScreen.jsx'
 import ActiveWorkoutScreen from './screens/ActiveWorkoutScreen.jsx'
+import DashboardScreen from './screens/DashboardScreen.jsx'
 import WorkoutScreen from './screens/WorkoutScreen.jsx'
+import WorkoutSummaryScreen from './screens/WorkoutSummaryScreen.jsx'
+
+function createSessionId() {
+  return globalThis.crypto?.randomUUID?.()
+    ?? `fitbreak-${Date.now()}-${Math.random().toString(36).slice(2)}`
+}
 
 export default function App() {
   const [screen, setScreen] = useState('landing')
@@ -16,7 +28,28 @@ export default function App() {
   const [workout, setWorkout] = useState(null)
   const [isGenerating, setIsGenerating] = useState(false)
   const [generationNotice, setGenerationNotice] = useState('')
+  const [progress, setProgress] = useState(loadWorkoutHistory)
+  const [completedRecord, setCompletedRecord] = useState(null)
+  const [sessionId, setSessionId] = useState('')
   const generationInFlight = useRef(false)
+
+  const handleWorkoutComplete = useCallback(() => {
+    if (!workout || !sessionId) return
+
+    const record = createCompletedWorkoutRecord(workout, sessionId)
+    const saved = saveCompletedWorkout(record)
+    setProgress((current) => ({
+      history: saved.history,
+      warning: saved.warning || current.warning,
+    }))
+    setCompletedRecord(saved.history.find((item) => item.sessionId === sessionId) ?? record)
+    setScreen('summary')
+  }, [sessionId, workout])
+
+  const handleStartWorkout = () => {
+    setSessionId(createSessionId())
+    setScreen('activeWorkout')
+  }
 
   const handleGenerate = async () => {
     if (generationInFlight.current) return
@@ -44,7 +77,12 @@ export default function App() {
   }
 
   if (screen === 'landing') {
-    return <LandingScreen onStart={() => setScreen('personalisation')} />
+    return (
+      <LandingScreen
+        onProgress={() => setScreen('dashboard')}
+        onStart={() => setScreen('personalisation')}
+      />
+    )
   }
 
   if (screen === 'personalisation') {
@@ -61,14 +99,41 @@ export default function App() {
   }
 
   if (screen === 'activeWorkout') {
-    return <ActiveWorkoutScreen onQuit={() => setScreen('workout')} workout={workout} />
+    return (
+      <ActiveWorkoutScreen
+        onComplete={handleWorkoutComplete}
+        onQuit={() => setScreen('workout')}
+        workout={workout}
+      />
+    )
+  }
+
+  if (screen === 'summary' && completedRecord) {
+    return (
+      <WorkoutSummaryScreen
+        onDashboard={() => setScreen('dashboard')}
+        onNewWorkout={() => setScreen('landing')}
+        record={completedRecord}
+        storageWarning={progress.warning}
+      />
+    )
+  }
+
+  if (screen === 'dashboard') {
+    return (
+      <DashboardScreen
+        history={progress.history}
+        onNewWorkout={() => setScreen('landing')}
+        storageWarning={progress.warning}
+      />
+    )
   }
 
   return (
     <WorkoutScreen
       onBack={() => setScreen('personalisation')}
       generationNotice={generationNotice}
-      onStart={() => setScreen('activeWorkout')}
+      onStart={handleStartWorkout}
       workout={workout}
     />
   )
