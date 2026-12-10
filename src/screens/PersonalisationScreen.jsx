@@ -1,5 +1,4 @@
 import { ArrowLeft } from 'lucide-react'
-import { useState } from 'react'
 import Button from '../components/Button.jsx'
 import Card from '../components/Card.jsx'
 import Chip from '../components/Chip.jsx'
@@ -13,15 +12,6 @@ const options = [
   { key: 'intensity', label: 'Intensity', choices: ['Low', 'Medium', 'High'] },
 ]
 
-const defaults = {
-  time: '5 min',
-  goal: 'Boost energy',
-  environment: 'Hostel room',
-  level: 'Beginner',
-  equipment: 'None',
-  intensity: 'Low',
-}
-
 function Brand() {
   return (
     <span className="text-lg font-bold tracking-tight text-copy">
@@ -30,9 +20,12 @@ function Brand() {
   )
 }
 
-export default function PersonalisationScreen({ onBack }) {
-  const [preferences, setPreferences] = useState(defaults)
-
+export default function PersonalisationScreen({
+  onBack,
+  onGenerate,
+  onPreferencesChange,
+  preferences,
+}) {
   return (
     <main className="min-h-svh bg-canvas px-5 pb-12 sm:px-8">
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between py-6">
@@ -58,7 +51,7 @@ export default function PersonalisationScreen({ onBack }) {
                   {choices.map((choice) => (
                     <Chip
                       key={choice}
-                      onClick={() => setPreferences((current) => ({ ...current, [key]: choice }))}
+                      onClick={() => onPreferencesChange((current) => ({ ...current, [key]: choice }))}
                       selected={preferences[key] === choice}
                     >
                       {choice}
@@ -69,7 +62,15 @@ export default function PersonalisationScreen({ onBack }) {
             ))}
           </div>
         </Card>
-        <p className="mt-5 text-xs leading-5 text-muted">Your selections are ready for the workout setup step.</p>
+        <p className="mt-5 text-xs leading-5 text-muted">
+          “Available” uses a stable chair or desk as the basic equipment option.
+        </p>
+        <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <Button className="min-h-13" onClick={onGenerate}>
+            Generate workout
+          </Button>
+          <span className="text-xs text-muted">Your routine is built locally from the exercise library.</span>
+        </div>
       </section>
     </main>
   )
