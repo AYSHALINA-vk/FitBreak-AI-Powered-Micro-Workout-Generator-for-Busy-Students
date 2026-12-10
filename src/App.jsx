@@ -1,8 +1,12 @@
 import { useCallback, useRef, useState } from 'react'
 import MobileTabBar from './components/MobileTabBar.jsx'
+import Exercises from './pages/Exercises.jsx'
+import ExerciseDetail from './pages/ExerciseDetail.jsx'
+import { getEligibleCooldowns } from './lib/generateWorkout.js'
 import { DEFAULT_PREFERENCES } from './data/preferences.js'
 import {
   createCompletedWorkoutRecord,
+  getCompletedExerciseIdsToday,
   loadWorkoutHistory,
   saveCompletedWorkout,
 } from './lib/progressStorage.js'
@@ -11,7 +15,7 @@ import {
   generateGeminiWorkout,
   generateLocalFallback,
 } from './lib/geminiWorkout.js'
-import LandingScreen from './screens/LandingScreen.jsx'
+import Home from './pages/Home.jsx'
 import PersonalisationScreen from './screens/PersonalisationScreen.jsx'
 import ActiveWorkoutScreen from './screens/ActiveWorkoutScreen.jsx'
 import DashboardScreen from './screens/DashboardScreen.jsx'
@@ -31,11 +35,13 @@ export default function App() {
   const [generationNotice, setGenerationNotice] = useState('')
   const [progress, setProgress] = useState(loadWorkoutHistory)
   const [completedRecord, setCompletedRecord] = useState(null)
+  const [selectedExercise, setSelectedExercise] = useState(null)
   const [sessionId, setSessionId] = useState('')
   const generationInFlight = useRef(false)
+  const workoutOrigin = useRef('workout')
 
   const navigateHome = () => setScreen('landing')
-  const navigateExercises = () => setScreen(workout ? 'workout' : 'personalisation')
+  const navigateExercises = () => setScreen('exercises')
   const navigateProgress = () => setScreen('dashboard')
   const withTabs = (content, activeTab) => (
     <>
@@ -65,6 +71,53 @@ export default function App() {
   }, [sessionId, workout])
 
   const handleStartWorkout = () => {
+    workoutOrigin.current = 'workout'
+    setSessionId(createSessionId())
+    setScreen('activeWorkout')
+  }
+
+  const handleStartExercise = (exercise) => {
+    const cooldown = getEligibleCooldowns(preferences)[0]
+    if (!cooldown) return
+
+    const durationSeconds = exercise.durationSeconds
+    const cooldownSeconds = 20
+    const movement = (setIndex) => ({
+      id: `${exercise.id}-set-${setIndex + 1}`,
+      setNumber: setIndex + 1,
+      setCount: exercise.sets,
+      name: exercise.name,
+      kind: 'exercise',
+      durationSeconds,
+      instructions: exercise.instructions,
+      restSeconds: setIndex === 0 ? 15 : 0,
+      equipmentLabel: exercise.requiresEquipment ? exercise.equipmentLabel : null,
+    })
+    const cooldownExercise = {
+      id: `${cooldown.id}-exercise-detail`,
+      name: cooldown.name,
+      kind: 'cooldown',
+      durationSeconds: cooldownSeconds,
+      instructions: cooldown.instructions,
+      restSeconds: 0,
+      equipmentLabel: null,
+    }
+    const exercises = [movement(0), movement(1), cooldownExercise]
+    const restSeconds = 15
+    const activeSeconds = exercises.reduce((sum, item) => sum + item.durationSeconds, 0)
+
+    setWorkout({
+      title: exercise.name,
+      totalSeconds: activeSeconds + restSeconds,
+      activeSeconds,
+      restSeconds,
+      safetyNote: 'Move at a comfortable pace and stop if anything hurts.',
+      preferences: { ...preferences },
+      exercises,
+      exerciseIds: [exercise.id],
+      source: 'local',
+    })
+    workoutOrigin.current = 'exerciseDetail'
     setSessionId(createSessionId())
     setScreen('activeWorkout')
   }
@@ -96,7 +149,7 @@ export default function App() {
 
   if (screen === 'landing') {
     return withTabs(
-      <LandingScreen
+      <Home
         onProgress={navigateProgress}
         onStart={() => setScreen('personalisation')}
       />,
@@ -118,11 +171,36 @@ export default function App() {
     )
   }
 
+  if (screen === 'exercises') {
+    return withTabs(
+      <Exercises
+        doneToday={getCompletedExerciseIdsToday(progress.history)}
+        onSelect={(exercise) => {
+          setSelectedExercise(exercise)
+          setScreen('exerciseDetail')
+        }}
+        preferences={preferences}
+      />,
+      'exercises',
+    )
+  }
+
+  if (screen === 'exerciseDetail') {
+    return withTabs(
+      <ExerciseDetail
+        exercise={selectedExercise}
+        onBack={() => setScreen('exercises')}
+        onStart={handleStartExercise}
+      />,
+      'exercises',
+    )
+  }
+
   if (screen === 'activeWorkout') {
     return (
       <ActiveWorkoutScreen
         onComplete={handleWorkoutComplete}
-        onQuit={() => setScreen('workout')}
+        onQuit={() => setScreen(workoutOrigin.current)}
         workout={workout}
       />
     )

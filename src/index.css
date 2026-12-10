@@ -72,3 +72,40 @@ textarea:focus-visible {
 .summary-glow {
   background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--color-success) 12%, transparent), transparent 60%);
 }
+
+.phase-screen {
+  position: relative;
+  isolation: isolate;
+}
+
+.phase-screen.phase-flash::after {
+  position: fixed;
+  z-index: 60;
+  inset: 0;
+  border: 5px solid var(--phase-flash-color, var(--color-lime));
+  box-shadow: inset 0 0 38px color-mix(in srgb, var(--phase-flash-color, var(--color-lime)) 42%, transparent),
+    0 0 28px color-mix(in srgb, var(--phase-flash-color, var(--color-lime)) 46%, transparent);
+  content: "";
+  pointer-events: none;
+  animation: phase-edge-flash 450ms ease-out both;
+}
+
+.phase-screen-rest {
+  --phase-flash-color: var(--color-rest);
+}
+
+.phase-screen-exercise {
+  --phase-flash-color: var(--color-lime);
+}
+
+@keyframes phase-edge-flash {
+  from { opacity: 0.95; }
+  to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phase-screen.phase-flash::after {
+    display: none;
+    animation: none;
+  }
+}

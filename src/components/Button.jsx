@@ -9,15 +9,18 @@ export default function Button({
   variant = 'primary',
   className = '',
   type = 'button',
+  href,
   ...props
 }) {
+  const Element = href ? 'a' : 'button'
+
   return (
-    <button
+    <Element
       className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 !text-lg font-semibold transition duration-200 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-lime disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]} ${className}`}
-      type={type}
+      {...(href ? { href } : { type })}
       {...props}
     >
       {children}
-    </button>
+    </Element>
   )
 }

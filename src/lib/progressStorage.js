@@ -25,6 +25,10 @@ function isValidRecord(record) {
     && record.activeSeconds <= record.totalSeconds
     && Number.isInteger(record.exerciseCount)
     && record.exerciseCount > 0
+    && (record.exerciseIds === undefined || (
+      Array.isArray(record.exerciseIds)
+      && record.exerciseIds.every((id) => typeof id === 'string')
+    ))
     && ['gemini', 'local'].includes(record.source),
   )
 }
@@ -78,6 +82,12 @@ export function loadWorkoutHistory() {
 }
 
 export function createCompletedWorkoutRecord(workout, sessionId, completedAt = new Date()) {
+  const exerciseIds = Array.isArray(workout.exerciseIds)
+    ? [...new Set(workout.exerciseIds)]
+    : [...new Set(workout.exercises
+      .filter((exercise) => exercise.kind !== 'cooldown')
+      .map((exercise) => exercise.id.replace(/-\d+$/, '')))]
+
   return {
     sessionId,
     completedAt: completedAt.toISOString(),
@@ -86,9 +96,17 @@ export function createCompletedWorkoutRecord(workout, sessionId, completedAt = n
     goal: workout.preferences.goal,
     totalSeconds: workout.totalSeconds,
     activeSeconds: workout.activeSeconds,
-    exerciseCount: workout.exercises.filter((exercise) => exercise.kind !== 'cooldown').length,
+    exerciseCount: exerciseIds.length,
+    exerciseIds,
     source: workout.source === 'gemini' ? 'gemini' : 'local',
   }
+}
+
+export function getCompletedExerciseIdsToday(history, date = new Date()) {
+  const today = getLocalDateKey(date)
+  return [...new Set(history
+    .filter((record) => record.completedDate === today)
+    .flatMap((record) => record.exerciseIds ?? []))]
 }
 
 export function saveCompletedWorkout(record) {

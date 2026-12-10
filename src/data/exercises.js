@@ -3,7 +3,7 @@ const levels = ['Beginner', 'Intermediate', 'Advanced']
 const intensities = ['Low', 'Medium', 'High']
 const allGoals = ['Boost energy', 'Stay active', 'Flexibility', 'Build strength']
 
-export const exerciseDatabase = [
+const rawExerciseDatabase = [
   {
     id: 'march-in-place',
     name: 'March in place',
@@ -241,6 +241,21 @@ export const exerciseDatabase = [
     instructions: ['Start on your hands and knees with wrists under shoulders.', 'Gently round your back, then return to a neutral spine without forcing either position.'],
   },
 ]
+
+// ASSUMPTION: The library currently has no per-exercise media or set metadata.
+// Keep these demo defaults explicit so the UI can show useful, editable cards
+// without implying that an image or sign video has already been verified.
+export const exerciseDatabase = rawExerciseDatabase.map((exercise) => ({
+  ...exercise,
+  durationSeconds: 45,
+  sets: 2,
+  displayLevel: exercise.levels[0],
+  thumbnailUrl: null,
+  signVideoUrl: null,
+  signCaption: `${exercise.name} in sign language`,
+  stepImages: exercise.instructions.map(() => null),
+  verified: false,
+}))
 
 export const cooldownDatabase = [
   {
