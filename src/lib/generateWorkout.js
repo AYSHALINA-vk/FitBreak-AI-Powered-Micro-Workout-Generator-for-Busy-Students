@@ -26,18 +26,27 @@ const durationSeconds = (timeChoice) => {
   return minutes * 60
 }
 
-function selectExercises(preferences, count) {
-  const matching = exerciseDatabase.filter((exercise) => (
+export function getEligibleExercises(preferences) {
+  return exerciseDatabase.filter((exercise) => (
     exercise.goals.includes(preferences.goal)
     && exercise.environments.includes(preferences.environment)
     && exercise.levels.includes(preferences.level)
     && exercise.intensities.includes(preferences.intensity)
     && (preferences.equipment === 'Available' || !exercise.requiresEquipment)
   ))
+}
 
-  if (matching.length === 0) {
-    throw new Error('No local exercises match those preferences yet.')
-  }
+export function getEligibleCooldowns(preferences) {
+  return cooldownDatabase.filter((item) => (
+    item.goals.includes(preferences.goal)
+    && item.environments.includes(preferences.environment)
+    && (preferences.equipment === 'Available' || !item.requiresEquipment)
+  ))
+}
+
+function selectExercises(preferences, count) {
+  const matching = getEligibleExercises(preferences)
+  if (matching.length === 0) throw new Error('No local exercises match those preferences yet.')
 
   const equipmentMoves = matching.filter((exercise) => exercise.requiresEquipment)
   const selected = []
@@ -63,7 +72,7 @@ function selectExercises(preferences, count) {
   return selected
 }
 
-function makeInstructions(exercise, preferences) {
+export function makeInstructions(exercise, preferences) {
   return [
     ...exercise.instructions,
     levelCues[preferences.level],
@@ -76,11 +85,7 @@ export function generateWorkout(preferences) {
   const minutes = totalSeconds / 60
   const exerciseCount = Math.round(minutes * 0.8)
   const restSeconds = intensityRestSeconds[preferences.intensity]
-  const cooldown = cooldownDatabase.find((item) => (
-    item.goals.includes(preferences.goal)
-    && item.environments.includes(preferences.environment)
-    && (preferences.equipment === 'Available' || !item.requiresEquipment)
-  ))
+  const cooldown = getEligibleCooldowns(preferences)[0]
 
   if (!cooldown || !restSeconds) {
     throw new Error('Choose valid workout preferences to generate a routine.')

@@ -24,6 +24,8 @@ export default function PersonalisationScreen({
   onBack,
   onGenerate,
   onPreferencesChange,
+  isGenerating,
+  generationError,
   preferences,
 }) {
   return (
@@ -45,7 +47,7 @@ export default function PersonalisationScreen({
         <Card className="mt-8 p-5 sm:mt-10 sm:p-8">
           <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
             {options.map(({ key, label, choices }) => (
-              <fieldset className="min-w-0" key={key}>
+              <fieldset className="min-w-0" disabled={isGenerating} key={key}>
                 <legend className="mb-3 text-sm font-semibold text-copy">{label}</legend>
                 <div className="flex flex-wrap gap-2">
                   {choices.map((choice) => (
@@ -63,14 +65,17 @@ export default function PersonalisationScreen({
           </div>
         </Card>
         <p className="mt-5 text-xs leading-5 text-muted">
-          “Available” uses a stable chair or desk as the basic equipment option.
+          &quot;Available&quot; uses a stable chair or desk as the basic equipment option.
         </p>
         <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
-          <Button className="min-h-13" onClick={onGenerate}>
-            Generate workout
+          <Button className="min-h-13" disabled={isGenerating} onClick={onGenerate}>
+            {isGenerating ? 'Generating with Gemini…' : 'Generate workout'}
           </Button>
-          <span className="text-xs text-muted">Your routine is built locally from the exercise library.</span>
+          <span className="text-xs text-muted">
+            {isGenerating ? 'Checking the routine before it appears.' : 'Generated with Gemini when available; local workouts are ready as backup.'}
+          </span>
         </div>
+        {generationError && <p className="mt-4 text-sm text-rose-300" role="status">{generationError}</p>}
       </section>
     </main>
   )

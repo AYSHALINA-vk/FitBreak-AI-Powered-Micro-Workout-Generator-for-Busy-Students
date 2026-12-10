@@ -1,4 +1,4 @@
-import { ArrowLeft, Clock3, Dumbbell, HeartPulse } from 'lucide-react'
+import { ArrowLeft, Clock3, Dumbbell, HeartPulse, Sparkles } from 'lucide-react'
 import Button from '../components/Button.jsx'
 import Card from '../components/Card.jsx'
 import Chip from '../components/Chip.jsx'
@@ -58,7 +58,7 @@ function ExerciseCard({ exercise, index }) {
   )
 }
 
-export default function WorkoutScreen({ onBack, workout }) {
+export default function WorkoutScreen({ generationNotice, onBack, workout }) {
   if (!workout) return null
 
   return (
@@ -73,7 +73,15 @@ export default function WorkoutScreen({ onBack, workout }) {
       </header>
 
       <section className="mx-auto max-w-5xl pt-5 sm:pt-10">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">Your local workout</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
+          {workout.source === 'gemini' ? 'Generated with Gemini' : 'Your local workout'}
+        </p>
+        {generationNotice && (
+          <Card as="p" className="mt-4 flex items-start gap-3 border-accent/20 bg-accent/[0.06] p-4 text-sm leading-6 text-copy/90" role="status">
+            <Sparkles aria-hidden="true" className="mt-1 shrink-0 text-accent" size={16} />
+            <span>{generationNotice}</span>
+          </Card>
+        )}
         <div className="mt-3 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <div>
             <h1 className="text-4xl font-semibold capitalize tracking-[-0.05em] text-copy sm:text-5xl">{workout.title}</h1>
