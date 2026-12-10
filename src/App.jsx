@@ -7,6 +7,7 @@ import {
 } from './lib/geminiWorkout.js'
 import LandingScreen from './screens/LandingScreen.jsx'
 import PersonalisationScreen from './screens/PersonalisationScreen.jsx'
+import ActiveWorkoutScreen from './screens/ActiveWorkoutScreen.jsx'
 import WorkoutScreen from './screens/WorkoutScreen.jsx'
 
 export default function App() {
@@ -59,10 +60,15 @@ export default function App() {
     )
   }
 
+  if (screen === 'activeWorkout') {
+    return <ActiveWorkoutScreen onQuit={() => setScreen('workout')} workout={workout} />
+  }
+
   return (
     <WorkoutScreen
       onBack={() => setScreen('personalisation')}
       generationNotice={generationNotice}
+      onStart={() => setScreen('activeWorkout')}
       workout={workout}
     />
   )

@@ -1,4 +1,4 @@
-import { ArrowLeft, Clock3, Dumbbell, HeartPulse, Sparkles } from 'lucide-react'
+import { ArrowLeft, Clock3, Dumbbell, HeartPulse, Play, Sparkles } from 'lucide-react'
 import Button from '../components/Button.jsx'
 import Card from '../components/Card.jsx'
 import Chip from '../components/Chip.jsx'
@@ -58,7 +58,7 @@ function ExerciseCard({ exercise, index }) {
   )
 }
 
-export default function WorkoutScreen({ generationNotice, onBack, workout }) {
+export default function WorkoutScreen({ generationNotice, onBack, onStart, workout }) {
   if (!workout) return null
 
   return (
@@ -67,9 +67,14 @@ export default function WorkoutScreen({ generationNotice, onBack, workout }) {
         <span className="text-lg font-bold tracking-tight text-copy">
           Fit<span className="text-accent">Break</span>
         </span>
-        <Button className="min-h-10 px-4 text-xs" onClick={onBack} variant="ghost">
-          <ArrowLeft aria-hidden="true" size={15} /> Edit preferences
-        </Button>
+        <div className="flex items-center gap-1 sm:gap-2">
+          <Button className="min-h-10 px-3 text-xs sm:px-4" onClick={onBack} variant="ghost">
+            <ArrowLeft aria-hidden="true" size={15} /> Edit
+          </Button>
+          <Button className="min-h-10 px-4 text-xs sm:min-h-11 sm:px-5" onClick={onStart}>
+            <Play aria-hidden="true" size={14} fill="currentColor" /> Start workout
+          </Button>
+        </div>
       </header>
 
       <section className="mx-auto max-w-5xl pt-5 sm:pt-10">
