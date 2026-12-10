@@ -14,7 +14,7 @@ const options = [
 
 function Brand() {
   return (
-    <span className="text-lg font-bold tracking-tight text-text">Gesture<span className="text-lime">Fit</span></span>
+    <span className="text-lg font-bold tracking-tight text-text">Break<span className="text-lime">Fit</span></span>
   )
 }
 
@@ -39,7 +39,7 @@ export default function PersonalisationScreen({
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-lime">Personalisation</p>
         <h1 className="mt-3 text-4xl font-semibold tracking-[-0.05em] text-text sm:text-5xl">Make this break yours.</h1>
         <p className="mt-4 max-w-xl text-lg leading-7 text-muted">
-          Choose what works for today. GestureFit will shape a clear movement routine around your time, goal, and space.
+          Choose what works for today. BreakFit will shape a clear movement routine around your time, goal, and space.
         </p>
 
         <Card className="mt-8 p-5 sm:mt-10 sm:p-8">
@@ -67,7 +67,7 @@ export default function PersonalisationScreen({
         </p>
         <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
           <Button className="min-h-13" disabled={isGenerating} onClick={onGenerate}>
-            {isGenerating ? 'Generating with Gemini…' : 'Generate workout'}
+            {isGenerating ? 'Generating with BreakFit...' : 'Generate workout'}
           </Button>
           <span className="text-base text-muted">
             {isGenerating ? 'Checking timing and movement instructions.' : 'A personalized movement plan is prepared for your chosen time and space.'}

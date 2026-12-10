@@ -117,10 +117,14 @@ export default function ActiveWorkoutScreen({ onComplete, onQuit, workout }) {
   const currentSegmentProgress = currentSegment
     ? Math.min(100, ((currentSegment.durationSeconds * 1000 - timer.remainingMs) / (currentSegment.durationSeconds * 1000)) * 100)
     : 100
-  const movementCount = workout.exercises.filter((exercise) => exercise.kind !== 'cooldown').length
-  const exerciseNumber = currentSegment
-    ? Math.min(currentSegment.exerciseIndex + 1, movementCount)
-    : movementCount
+  const movementIds = [...new Set(workout.exercises
+    .filter((exercise) => exercise.kind !== 'cooldown')
+    .map((exercise) => exercise.exerciseId ?? exercise.id))]
+  const movementCount = movementIds.length
+  const currentExerciseId = currentSegment?.exercise.exerciseId ?? currentSegment?.exercise.id
+  const exerciseNumber = currentSegment?.exercise.kind === 'cooldown'
+    ? movementCount
+    : Math.max(1, movementIds.indexOf(currentExerciseId) + 1)
 
   useEffect(() => {
     if (!currentSegment) return undefined

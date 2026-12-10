@@ -247,8 +247,13 @@ const rawExerciseDatabase = [
 // without implying that an image or sign video has already been verified.
 export const exerciseDatabase = rawExerciseDatabase.map((exercise) => ({
   ...exercise,
+  locations: exercise.environments,
+  minLevel: exercise.levels[0],
+  equipmentNeeded: exercise.requiresEquipment ? exercise.equipmentLabel : null,
+  intensity: exercise.intensities,
   durationSeconds: 45,
   sets: 2,
+  restSeconds: 15,
   displayLevel: exercise.levels[0],
   thumbnailUrl: null,
   signVideoUrl: null,
@@ -257,7 +262,7 @@ export const exerciseDatabase = rawExerciseDatabase.map((exercise) => ({
   verified: false,
 }))
 
-export const cooldownDatabase = [
+const rawCooldownDatabase = [
   {
     id: 'energy-cooldown',
     name: 'Gentle standing cool-down',
@@ -283,4 +288,15 @@ export const cooldownDatabase = [
     instructions: ['Move to a comfortable seated or lying position.', 'Take slow breaths and gently release any muscles that feel tense.'],
   },
 ]
+
+export const cooldownDatabase = rawCooldownDatabase.map((exercise) => ({
+  ...exercise,
+  locations: exercise.environments,
+  minLevel: 'Beginner',
+  equipmentNeeded: null,
+  intensity: [...intensities],
+  durationSeconds: 30,
+  sets: 1,
+  restSeconds: 0,
+}))
 

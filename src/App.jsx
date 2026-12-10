@@ -4,17 +4,13 @@ import Exercises from './pages/Exercises.jsx'
 import ExerciseDetail from './pages/ExerciseDetail.jsx'
 import { getEligibleCooldowns } from './lib/generateWorkout.js'
 import { DEFAULT_PREFERENCES } from './data/preferences.js'
+import { generateRoutine } from './lib/generateRoutine.js'
 import {
   createCompletedWorkoutRecord,
   getCompletedExerciseIdsToday,
   loadWorkoutHistory,
   saveCompletedWorkout,
 } from './lib/progressStorage.js'
-import {
-  fallbackMessage,
-  generateGeminiWorkout,
-  generateLocalFallback,
-} from './lib/geminiWorkout.js'
 import Home from './pages/Home.jsx'
 import PersonalisationScreen from './screens/PersonalisationScreen.jsx'
 import ActiveWorkoutScreen from './screens/ActiveWorkoutScreen.jsx'
@@ -46,7 +42,7 @@ export default function App() {
   const withTabs = (content, activeTab) => (
     <>
       {content}
-      {screen !== 'activeWorkout' && (
+      {screen !== 'activeWorkout' && screen !== 'landing' && (
         <MobileTabBar
           active={activeTab}
           onHome={navigateHome}
@@ -130,17 +126,22 @@ export default function App() {
     setGenerationNotice('')
 
     try {
-      let nextWorkout
-      try {
-        nextWorkout = await generateGeminiWorkout(preferences)
-      } catch (error) {
-        nextWorkout = generateLocalFallback(preferences)
-        setGenerationNotice(fallbackMessage(error))
-      }
+      await new Promise((resolve) => window.setTimeout(resolve, 600))
+      const nextWorkout = generateRoutine({
+        time: preferences.time,
+        goal: preferences.goal,
+        location: preferences.environment,
+        experience: preferences.level,
+        equipment: preferences.equipment,
+        intensity: preferences.intensity,
+      })
       setWorkout(nextWorkout)
+      setGenerationNotice(nextWorkout.note)
       setScreen('workout')
-    } catch {
-      setGenerationNotice('The local exercise library could not create this workout. Please review your preferences and try again.')
+    } catch (error) {
+      setGenerationNotice(error instanceof Error
+        ? error.message
+        : 'The local exercise library could not create this workout. Please review your preferences and try again.')
     } finally {
       generationInFlight.current = false
       setIsGenerating(false)
@@ -209,9 +210,10 @@ export default function App() {
   if (screen === 'summary' && completedRecord) {
     return withTabs(
       <WorkoutSummaryScreen
-        onDashboard={() => setScreen('dashboard')}
-        onNewWorkout={() => setScreen('landing')}
+        onMarkDone={() => setScreen('dashboard')}
+        onBackToExercises={navigateExercises}
         record={completedRecord}
+        history={progress.history}
         storageWarning={progress.warning}
       />,
       'progress',

@@ -1,14 +1,14 @@
-# FitBreak MVP Plan
+# BreakFit MVP Plan
 
 ## Summary
 
-Build a local-only demo for the five-minute “Boost Energy” journey: choose preferences, generate a workout, follow its timer, then see the result and saved progress. Keep the five screens from `project.md`; the demo should work when Gemini is unavailable.
+Build a local-only demo for the five-minute “Boost Energy” journey: choose preferences, generate a workout, follow its timer, then see the result and saved progress. Keep the five screens from `project.md`; generation uses the local tagged exercise library.
 
 ## Implementation
 
-- Use React + Vite, JavaScript, Tailwind, Gemini, LocalStorage, and Lucide. No backend; keep the Gemini key in `.env.local`.
-- Request structured workout JSON with `title`, `totalSeconds`, `safetyNote`, and ordered exercises. Each exercise includes `id`, `name`, `durationSeconds`, step-by-step `instructions`, and `restSeconds`; include cooldown as a timed exercise.
-- Accept Gemini routines within 10 seconds of the chosen duration. Normalize rest times in code to bring the routine to the selected duration. Use the curated local fallback only if the result remains badly off or generation fails.
+- Use React + Vite, JavaScript, Tailwind, LocalStorage, and Lucide. No backend or API key.
+- Generate an ordered routine from exercise IDs, durations, sets, instructions, and rests. The sum of exercise time and rests equals the selected time.
+- Filter by goal, location, experience, equipment and intensity. If there is no match, relax intensity first, then goal, and show the user a note.
 - Use low-impact, beginner-safe defaults, a concise stop-if-pain message, and no medical or rehabilitation claims. Show exercises with Lucide icons and simple diagrams.
 - Automatically advance from exercise to rest to the next exercise. Keep Pause, Resume, Skip, and Quit controls. Save workout history and progress in LocalStorage.
 - Only completed sessions add workout and active-minute totals; incomplete sessions remain in history. One completed session on a local calendar day earns that day’s streak.
@@ -27,8 +27,8 @@ Create `AGENTS.md` with these rules:
 
 ## Acceptance Checks
 
-- Complete the five-minute demo journey with both Gemini and the local fallback.
-- Check Gemini output at the 10-second tolerance boundary, confirm rest-time normalization, and confirm badly mismatched output falls back.
+- Complete the five-minute demo journey using the local exercise generator.
+- Confirm each preference filter is applied, intensity and goal relax in order, and exercise plus rest time totals the selected duration.
 - Confirm automatic exercise/rest transitions and that Pause, Resume, Skip, and Quit behave correctly.
 - Confirm only completed sessions update totals and streaks, and history survives a page reload.
 
@@ -36,5 +36,5 @@ Create `AGENTS.md` with these rules:
 
 - **ASSUMPTION:** The personalization screen retains the brief’s time, goal, environment, experience, equipment, and intensity choices.
 - **ASSUMPTION:** The presentation path uses five minutes, Boost Energy, hostel room, and no equipment.
-- A Gemini key in frontend code is visible to users; this build is for local demo use only.
+- Routine generation uses no API keys and runs entirely in the browser.
 - Keep scope within about seven remaining hours: core journey and progress tracking only, with no backend or optional challenge features.

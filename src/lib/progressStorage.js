@@ -25,6 +25,10 @@ function isValidRecord(record) {
     && record.activeSeconds <= record.totalSeconds
     && Number.isInteger(record.exerciseCount)
     && record.exerciseCount > 0
+    && (record.setsCompleted === undefined || (
+      Number.isInteger(record.setsCompleted)
+      && record.setsCompleted > 0
+    ))
     && (record.exerciseIds === undefined || (
       Array.isArray(record.exerciseIds)
       && record.exerciseIds.every((id) => typeof id === 'string')
@@ -86,7 +90,7 @@ export function createCompletedWorkoutRecord(workout, sessionId, completedAt = n
     ? [...new Set(workout.exerciseIds)]
     : [...new Set(workout.exercises
       .filter((exercise) => exercise.kind !== 'cooldown')
-      .map((exercise) => exercise.id.replace(/-\d+$/, '')))]
+      .map((exercise) => exercise.exerciseId ?? exercise.id.replace(/-\d+$/, '')))]
 
   return {
     sessionId,
@@ -97,6 +101,9 @@ export function createCompletedWorkoutRecord(workout, sessionId, completedAt = n
     totalSeconds: workout.totalSeconds,
     activeSeconds: workout.activeSeconds,
     exerciseCount: exerciseIds.length,
+    setsCompleted: workout.exercises
+      .filter((exercise) => exercise.kind !== 'cooldown')
+      .reduce((sum, exercise) => sum + (exercise.sets ?? 1), 0),
     exerciseIds,
     source: workout.source === 'gemini' ? 'gemini' : 'local',
   }

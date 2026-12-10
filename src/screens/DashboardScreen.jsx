@@ -99,7 +99,7 @@ export default function DashboardScreen({ history, onNewWorkout, storageWarning 
   return (
     <main className="min-h-svh bg-bg px-5 pb-28 sm:px-8 sm:pb-16">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between py-6">
-        <span className="text-lg font-bold tracking-tight text-text">Gesture<span className="text-lime">Fit</span></span>
+        <span className="text-lg font-bold tracking-tight text-text">Break<span className="text-lime">Fit</span></span>
         <Button className="px-4 sm:px-5" onClick={onNewWorkout}>
           New break <ArrowRight aria-hidden="true" size={15} />
         </Button>

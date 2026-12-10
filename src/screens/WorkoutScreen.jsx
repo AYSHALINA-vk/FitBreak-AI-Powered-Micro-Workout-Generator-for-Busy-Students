@@ -27,7 +27,7 @@ function ExerciseCard({ exercise, index }) {
           </span>
           <div className="min-w-0">
             <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-muted">
-              {isCooldown ? 'Cooldown' : 'Movement'} · {formatTime(exercise.durationSeconds)}
+              {isCooldown ? 'Cooldown' : exercise.setCount > 1 ? `Set ${exercise.setNumber} of ${exercise.setCount}` : 'Movement'} · {formatTime(exercise.durationSeconds)}
             </p>
             <h3 className="mt-1 text-lg font-semibold leading-snug text-text">{exercise.name}</h3>
             {exercise.equipmentLabel && (
@@ -64,7 +64,7 @@ export default function WorkoutScreen({ generationNotice, onBack, onStart, worko
   return (
     <main className="min-h-svh bg-bg px-5 pb-28 sm:px-8 sm:pb-16">
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between py-6">
-        <span className="text-lg font-bold tracking-tight text-text">Gesture<span className="text-lime">Fit</span></span>
+        <span className="text-lg font-bold tracking-tight text-text">Break<span className="text-lime">Fit</span></span>
         <div className="flex items-center gap-1 sm:gap-2">
           <Button className="min-h-12 px-3 text-xs sm:px-4" onClick={onBack} variant="ghost">
             <ArrowLeft aria-hidden="true" size={15} /> Edit

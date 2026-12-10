@@ -29,11 +29,11 @@ const benefits = [
 
 function Brand() {
   return (
-    <a aria-label="GestureFit home" className="inline-flex items-center gap-2.5" href="#top">
+    <a aria-label="BreakFit home" className="inline-flex items-center gap-2.5" href="#top">
       <span className="grid size-11 place-items-center rounded-2xl bg-lime text-bg">
         <Hand aria-hidden="true" size={22} strokeWidth={2.7} />
       </span>
-      <span className="text-xl font-bold tracking-tight text-text">Gesture<span className="text-lime">Fit</span></span>
+      <span className="text-xl font-bold tracking-tight text-text">Break<span className="text-lime">Fit</span></span>
     </a>
   )
 }
@@ -104,7 +104,7 @@ export default function LandingScreen({ onProgress, onStart }) {
             <div className="absolute bottom-6 left-5 right-5 rounded-[1.5rem] border border-border/80 bg-bg/70 p-4 backdrop-blur-xl sm:bottom-8 sm:left-8 sm:right-8 sm:p-5">
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">GestureFit</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">BreakFit</p>
                   <p className="mt-1 text-lg font-semibold tracking-tight text-text sm:text-xl">Movement, understood.</p>
                 </div>
                 <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-lime text-bg">
@@ -120,12 +120,12 @@ export default function LandingScreen({ onProgress, onStart }) {
         </div>
       </section>
 
-      <section aria-labelledby="why-gesturefit" className="border-t border-border bg-bg px-5 py-16 sm:px-8 lg:px-12 lg:py-20">
+      <section aria-labelledby="why-breakfit" className="border-t border-border bg-bg px-5 py-16 sm:px-8 lg:px-12 lg:py-20">
         <div className="mx-auto max-w-7xl">
           <div className="mb-8 flex flex-col justify-between gap-3 sm:mb-10 sm:flex-row sm:items-end">
             <div>
               <p className="text-sm font-semibold uppercase tracking-[0.18em] text-lime">Accessible by design</p>
-              <h2 id="why-gesturefit" className="mt-3 text-2xl font-semibold tracking-tight text-text sm:text-3xl">Move with confidence.</h2>
+              <h2 id="why-breakfit" className="mt-3 text-2xl font-semibold tracking-tight text-text sm:text-3xl">Move with confidence.</h2>
             </div>
             <p className="max-w-sm text-lg leading-7 text-muted">Visual instructions help keep each movement easy to understand, from start to finish.</p>
           </div>
