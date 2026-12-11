@@ -44,12 +44,13 @@ function matchesChoices(exercise, input, { ignoreIntensity = false, ignoreGoal =
 }
 
 function findExercises(input) {
-  const exact = exerciseDatabase.filter((exercise) => matchesChoices(exercise, input))
+  const toolFirst = (items) => items.sort((left, right) => Number(right.equipment.length > 0) - Number(left.equipment.length > 0))
+  const exact = toolFirst(exerciseDatabase.filter((exercise) => matchesChoices(exercise, input)))
   if (exact.length > 0) return { exercises: exact, note: '', relaxed: {} }
 
-  const withoutIntensity = exerciseDatabase.filter((exercise) => (
+  const withoutIntensity = toolFirst(exerciseDatabase.filter((exercise) => (
     matchesChoices(exercise, input, { ignoreIntensity: true })
-  ))
+  )))
   if (withoutIntensity.length > 0) {
     return {
       exercises: withoutIntensity,
@@ -58,9 +59,9 @@ function findExercises(input) {
     }
   }
 
-  const withoutIntensityAndGoal = exerciseDatabase.filter((exercise) => (
+  const withoutIntensityAndGoal = toolFirst(exerciseDatabase.filter((exercise) => (
     matchesChoices(exercise, input, { ignoreIntensity: true, ignoreGoal: true })
-  ))
+  )))
   if (withoutIntensityAndGoal.length > 0) {
     return {
       exercises: withoutIntensityAndGoal,

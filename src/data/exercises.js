@@ -311,6 +311,10 @@ export const exerciseDatabase = [...rawExerciseDatabase, ...gymExercises].map((e
     durationSeconds: exercise.durationSeconds ?? 45,
     sets: exercise.sets ?? 2,
     restSeconds: exercise.restSeconds ?? 15,
+    safetyTip: exercise.safetyTip ?? (equipment.length > 0 && exercise.environments.includes('Gym')
+      ? 'Use stable equipment and keep every movement controlled.'
+      : null),
+    intervalStyle: exercise.intervalStyle ?? false,
     displayLevel: exercise.levels[0],
     thumbnailUrl: null,
     signVideoUrl: null,

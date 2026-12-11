@@ -89,6 +89,8 @@ export default function App() {
       restSeconds: setIndex === 0 ? 15 : 0,
       equipmentLabel: exercise.requiresEquipment ? exercise.equipmentLabel : null,
       equipment: [...(exercise.equipment ?? [])],
+      safetyTip: exercise.safetyTip ?? null,
+      intervalStyle: exercise.intervalStyle ?? false,
     })
     const cooldownExercise = {
       id: `${cooldown.id}-exercise-detail`,

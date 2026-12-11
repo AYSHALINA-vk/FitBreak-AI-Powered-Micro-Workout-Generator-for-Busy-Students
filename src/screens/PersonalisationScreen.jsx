@@ -114,14 +114,14 @@ export default function PersonalisationScreen({ onBack, onGenerate, onPreference
                         <div className="flex flex-wrap gap-2">{renderToolChips(roomTools)}</div>
                       </div>
                       <div className="mt-4">
+                        <h3 className="mb-1 text-lg font-medium text-muted">Gym equipment</h3>
                         <button aria-controls="gym-tool-options" aria-expanded={gymOpen} className="flex min-h-11 items-center gap-2 rounded-full text-lg font-medium text-muted focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-lime" onClick={() => setGymOpen((open) => !open)} type="button">
                           {gymOpen ? 'Hide gym equipment' : 'Show gym equipment'}
                           <ChevronDown aria-hidden="true" className={gymOpen ? 'rotate-180 transition-transform' : 'transition-transform'} size={18} />
                         </button>
-                        {gymOpen && <div id="gym-tool-options" className="mt-2">
-                          <h3 className="mb-2 text-lg font-medium text-muted">Gym equipment</h3>
+                        <div id="gym-tool-options" className="mt-2" hidden={!gymOpen}>
                           <div className="flex flex-wrap gap-2">{renderToolChips(gymTools)}</div>
-                        </div>}
+                        </div>
                       </div>
                       {preferences.environment === 'Gym' && selectedTools.length === 0 && (
                         <Button className="mt-4 min-h-12" disabled={isGenerating} onClick={selectCommonGymBasics} variant="secondary">Use common gym basics</Button>
