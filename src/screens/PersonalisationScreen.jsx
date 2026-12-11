@@ -198,6 +198,23 @@ export default function PersonalisationScreen({ onBack, onGenerate, onPreference
           </Button>
           <span className="text-base text-muted">{isGenerating ? 'Checking timing and movement instructions.' : 'A personalized movement plan is prepared for your chosen time and space.'}</span>
         </div>
+        {isGenerating && (
+          <section aria-label="Building your break" className="mt-7 space-y-4" role="status">
+            <p className="flex items-center gap-2 text-lg font-semibold text-text">
+              Building your break
+              <span aria-hidden="true" className="loading-dots"><i /><i /><i /></span>
+            </p>
+            <div aria-hidden="true" className="grid gap-3 sm:grid-cols-3">
+              {Array.from({ length: 3 }, (_, skeletonIndex) => (
+                <Card className="skeleton-card space-y-4 p-5" key={`routine-skeleton-${skeletonIndex}`}>
+                  <div className="skeleton-block h-5 w-2/3 rounded-full" />
+                  <div className="skeleton-block h-3 w-full rounded-full" />
+                  <div className="skeleton-block h-3 w-4/5 rounded-full" />
+                </Card>
+              ))}
+            </div>
+          </section>
+        )}
         {generationError && <p className="mt-4 text-lg leading-7 text-warn" role="status">{generationError}</p>}
       </section>
     </main>

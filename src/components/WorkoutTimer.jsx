@@ -28,9 +28,10 @@ export default function WorkoutTimer({
   const [countdownMinutes, countdownRemainder] = remainingLabel.split(':').map(Number)
   const countdownSeconds = (countdownMinutes * 60) + countdownRemainder
   const pulseCountdown = !paused && countdownSeconds > 0 && countdownSeconds <= 5
+  const cometRotation = safeProgress * 3.6
 
   return (
-    <main className={`phase-screen min-h-svh bg-bg px-5 pb-8 sm:px-8 ${isRest ? 'phase-screen-rest' : 'phase-screen-exercise'} ${phaseFlash ? 'phase-flash' : ''}`}>
+    <main className={`phase-screen min-h-svh bg-bg px-5 pb-8 sm:px-8 ${isRest ? 'phase-screen-rest' : 'phase-screen-exercise'}`}>
       <header className="mx-auto flex w-full max-w-4xl items-center justify-between border-b border-border py-4 sm:py-5">
         <Button aria-label="Quit workout" className="size-12 shrink-0 px-0" onClick={onQuit} variant="secondary">
           <X aria-hidden="true" size={21} />
@@ -75,22 +76,45 @@ export default function WorkoutTimer({
               role="timer"
             >
               <svg aria-hidden="true" className="size-full -rotate-90 overflow-visible" fill="none" viewBox="0 0 260 260">
+                <defs>
+                  <linearGradient id="timer-ring-gradient" x1="0" x2="1" y1="0" y2="1">
+                    <stop offset="0%" stopColor="var(--color-lime)" />
+                    <stop offset="100%" stopColor="var(--color-rest)" />
+                  </linearGradient>
+                </defs>
                 <circle cx="130" cy="130" r="110" stroke="var(--color-border)" strokeWidth="16" />
+                <circle
+                  className={`timer-ring-glow ${pulseCountdown ? 'is-intense' : ''}`}
+                  cx="130"
+                  cy="130"
+                  r="110"
+                  stroke="url(#timer-ring-gradient)"
+                  strokeDasharray={ringCircumference}
+                  strokeDashoffset={dashOffset}
+                  strokeLinecap="round"
+                  strokeOpacity={pulseCountdown ? 0.9 : 0.55}
+                  strokeWidth={pulseCountdown ? 30 : 24}
+                  style={{ filter: 'drop-shadow(0 0 9px color-mix(in srgb, var(--color-lime) 45%, transparent))' }}
+                />
                 <circle
                   cx="130"
                   cy="130"
                   r="110"
                   className="timer-ring-progress"
-                  stroke={ringColor}
+                  stroke="url(#timer-ring-gradient)"
                   strokeDasharray={ringCircumference}
                   strokeDashoffset={dashOffset}
                   strokeLinecap="round"
                   strokeWidth="16"
-                  style={{ filter: `drop-shadow(0 0 12px color-mix(in srgb, ${ringColor} 50%, transparent))` }}
+                  style={{ filter: 'drop-shadow(0 0 8px color-mix(in srgb, var(--color-lime) 38%, transparent))' }}
                 />
+                <g className="timer-comet-orbit" style={{ transform: `rotate(${cometRotation}deg)` }}>
+                  <circle cx="240" cy="130" r="6" fill="url(#timer-ring-gradient)" />
+                </g>
               </svg>
+              {phaseFlash && <span aria-hidden="true" className="timer-shockwave absolute inset-[7%] z-[1] rounded-full" />}
               <div className="absolute inset-0 grid place-items-center rounded-full">
-                <span key={pulseCountdown ? remainingLabel : 'countdown'} className={`${pulseCountdown ? 'animate-countdown-pulse' : ''} text-[clamp(4rem,17vw,7rem)] font-semibold tabular-nums leading-none tracking-[-0.06em] ${isRest ? 'text-rest' : 'text-text'}`}>
+                <span key={pulseCountdown ? remainingLabel : 'countdown'} className={`relative z-[2] ${pulseCountdown ? 'animate-countdown-pulse' : ''} text-[clamp(4rem,17vw,7rem)] font-semibold tabular-nums leading-none tracking-[-0.06em] ${isRest ? 'text-rest' : 'text-text'}`}>
                   {remainingLabel}
                 </span>
               </div>

@@ -14,7 +14,7 @@ export default function Chip({
     return (
       <button
         aria-pressed={selected}
-        className={classes}
+        className={`${classes} chip-toggle`}
         onClick={onClick}
         type="button"
       >

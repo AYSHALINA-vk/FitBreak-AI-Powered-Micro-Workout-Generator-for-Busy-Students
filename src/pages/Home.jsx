@@ -1,6 +1,9 @@
+import { useEffect } from 'react'
 import { ArrowRight, Check, Timer, Zap } from 'lucide-react'
 import Button from '../components/Button.jsx'
 import Card from '../components/Card.jsx'
+import ParticleField from '../components/ParticleField.jsx'
+import useReveal from '../hooks/useReveal.js'
 
 const highlights = [
   'AI-generated 5, 10 or 15 min routines',
@@ -50,18 +53,39 @@ function Brand() {
 }
 
 export default function Home({ onStart }) {
+  const headerReveal = useReveal()
+  const heroReveal = useReveal()
+
+  useEffect(() => {
+    const updateVisibility = () => {
+      document.documentElement.classList.toggle('page-hidden', document.hidden)
+    }
+
+    updateVisibility()
+    document.addEventListener('visibilitychange', updateVisibility)
+    return () => {
+      document.removeEventListener('visibilitychange', updateVisibility)
+      document.documentElement.classList.remove('page-hidden')
+    }
+  }, [])
+
   return (
-    <main className="min-h-svh overflow-hidden bg-bg px-5 pb-8 sm:px-8">
-      <div className="mx-auto flex min-h-svh w-full max-w-[520px] flex-col">
-        <header className="pt-7 sm:pt-9">
+    <main className="relative isolate min-h-svh overflow-hidden bg-bg px-5 pb-8 sm:px-8">
+      <div aria-hidden="true" className="landing-orb-layer pointer-events-none absolute inset-0 z-0 overflow-hidden">
+        <span className="landing-orb landing-orb-lime" />
+        <span className="landing-orb landing-orb-teal" />
+      </div>
+      <ParticleField />
+      <div className="relative z-10 mx-auto flex min-h-svh w-full max-w-[520px] flex-col">
+        <header className={`pt-7 sm:pt-9 ${headerReveal.className}`} ref={headerReveal.ref}>
           <Brand />
         </header>
 
-        <section aria-labelledby="home-title" className="flex flex-1 flex-col items-center justify-center pb-2 pt-3 text-center">
+        <section aria-labelledby="home-title" className={`flex flex-1 flex-col items-center justify-center pb-2 pt-3 text-center ${heroReveal.className}`} ref={heroReveal.ref}>
           <StudyStretchIllustration />
 
           <h1 className="animate-fade-up animate-stagger mt-1 text-5xl font-bold leading-[1.02] tracking-[-0.055em] text-text sm:text-6xl" id="home-title" style={{ '--stagger': 0 }}>
-            Small breaks.<br />Better health.
+            Small breaks.<br /><span className="headline-shine" data-shine="Better health.">Better health.</span>
           </h1>
           <h2 className="animate-fade-up animate-stagger mt-5 text-xl font-semibold leading-7 text-text sm:text-2xl" style={{ '--stagger': 1 }}>
             The AI-powered micro-workout web app for busy students.

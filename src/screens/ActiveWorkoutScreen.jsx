@@ -137,7 +137,7 @@ export default function ActiveWorkoutScreen({ onComplete, onQuit, workout }) {
 
     setPhaseFlash(false)
     const frameId = window.requestAnimationFrame(() => setPhaseFlash(true))
-    const timeoutId = window.setTimeout(() => setPhaseFlash(false), 400)
+    const timeoutId = window.setTimeout(() => setPhaseFlash(false), 600)
     return () => {
       window.cancelAnimationFrame(frameId)
       window.clearTimeout(timeoutId)

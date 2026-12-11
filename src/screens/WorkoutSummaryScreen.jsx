@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, Check, Clock3, Footprints } from 'lucide-react'
 import Button from '../components/Button.jsx'
 import Card from '../components/Card.jsx'
+import TiltCard from '../components/TiltCard.jsx'
+import ParticleField from '../components/ParticleField.jsx'
 import { exerciseDatabase } from '../data/exercises.js'
 import { getCompletedExerciseIdsToday } from '../lib/progressStorage.js'
 import { getProgressStats } from '../lib/progressStats.js'
@@ -9,16 +11,7 @@ import useReducedMotion from '../hooks/useReducedMotion.js'
 
 const formatDuration = (seconds) => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`
 const formatMinutes = (seconds) => `${(seconds / 60).toFixed(seconds % 60 === 0 ? 0 : 1)} min`
-const confettiColors = ['var(--color-lime)', 'var(--color-text)', 'var(--color-rest)']
-const confettiPieces = Array.from({ length: 26 }, (_, index) => ({
-  id: index,
-  left: `${(index * 37) % 100}%`,
-  delay: `${(index % 5) * 50}ms`,
-  width: `${index % 3 === 0 ? 7 : 5}px`,
-  height: `${index % 2 === 0 ? 11 : 7}px`,
-  color: confettiColors[index % confettiColors.length],
-  radius: index % 2 === 0 ? '1px' : '999px',
-}))
+const confettiColors = ['var(--color-lime)', 'var(--color-text)', 'var(--color-rest)', 'var(--color-warn)']
 
 function AnimatedCount({ value, format }) {
   const prefersReducedMotion = useReducedMotion()
@@ -50,6 +43,18 @@ function AnimatedCount({ value, format }) {
 function ConfettiBurst() {
   const prefersReducedMotion = useReducedMotion()
   const [visible, setVisible] = useState(false)
+  const confettiPieces = useMemo(() => Array.from({ length: 30 }, (_, pieceIndex) => ({
+    id: pieceIndex,
+    left: `${Math.random() * 100}%`,
+    delay: `${Math.random() * 180}ms`,
+    duration: `${2100 + Math.random() * 700}ms`,
+    drift: `${Math.round(Math.random() * 140 - 70)}px`,
+    rotation: `${Math.round(Math.random() * 720 - 360)}deg`,
+    width: `${5 + Math.random() * 4}px`,
+    height: `${7 + Math.random() * 8}px`,
+    color: confettiColors[pieceIndex % confettiColors.length],
+    radius: pieceIndex % 2 === 0 ? '1px' : '999px',
+  })), [])
 
   useEffect(() => {
     if (prefersReducedMotion) {
@@ -58,7 +63,7 @@ function ConfettiBurst() {
     }
 
     setVisible(true)
-    const timeoutId = window.setTimeout(() => setVisible(false), 2000)
+    const timeoutId = window.setTimeout(() => setVisible(false), 3000)
     return () => window.clearTimeout(timeoutId)
   }, [prefersReducedMotion])
 
@@ -77,6 +82,9 @@ function ConfettiBurst() {
             backgroundColor: piece.color,
             borderRadius: piece.radius,
             animationDelay: piece.delay,
+            animationDuration: piece.duration,
+            '--confetti-drift': piece.drift,
+            '--confetti-rotation': piece.rotation,
           }}
         />
       ))}
@@ -88,21 +96,33 @@ function CelebrationMark() {
   return (
     <div aria-hidden="true" className="relative mx-auto grid size-24 place-items-center">
       <span className="absolute inset-2 rounded-full bg-lime/20 blur-2xl" />
+      <span className="completion-burst-ring completion-burst-ring-one" />
+      <span className="completion-burst-ring completion-burst-ring-two" />
+      <span className="completion-burst-ring completion-burst-ring-three" />
       <span className="animate-pop relative grid size-16 place-items-center rounded-full bg-lime text-bg shadow-[0_0_36px_color-mix(in_srgb,var(--color-lime)_45%,transparent)]">
         <Check className="animate-draw-check" size={32} strokeWidth={3} />
       </span>
-      <span className="absolute left-0 top-3 size-2 rotate-12 rounded-sm bg-rest" />
-      <span className="absolute right-1 top-6 size-2 rounded-full bg-success" />
-      <span className="absolute bottom-2 left-4 size-2 rotate-45 rounded-sm bg-lime" />
-      <span className="absolute bottom-4 right-2 size-2 -rotate-12 rounded-sm bg-rest" />
-      <span className="absolute left-3 top-1/2 size-1.5 rounded-full bg-success" />
     </div>
   )
 }
 
 function StatCard({ icon: Icon, label, value, formatValue }) {
+  const prefersReducedMotion = useReducedMotion()
+  const [sparkle, setSparkle] = useState(prefersReducedMotion)
+
+  useEffect(() => {
+    if (prefersReducedMotion) {
+      setSparkle(true)
+      return undefined
+    }
+    setSparkle(false)
+    const timeoutId = window.setTimeout(() => setSparkle(true), 800)
+    return () => window.clearTimeout(timeoutId)
+  }, [prefersReducedMotion, value])
+
   return (
-    <Card className="p-5 sm:p-6">
+    <TiltCard className="h-full">
+    <Card className={`stat-count-card h-full p-5 sm:p-6 ${sparkle ? 'is-sparkling' : ''}`}>
       <span className="grid size-11 place-items-center rounded-2xl bg-lime/10 text-lime">
         <Icon aria-hidden="true" size={21} />
       </span>
@@ -111,6 +131,7 @@ function StatCard({ icon: Icon, label, value, formatValue }) {
       </p>
       <p className="mt-1 text-base font-medium text-muted">{label}</p>
     </Card>
+    </TiltCard>
   )
 }
 
@@ -149,12 +170,13 @@ export default function WorkoutSummaryScreen({ onMarkDone, onBackToExercises, re
   const setsCompleted = Number.isInteger(record.setsCompleted) ? record.setsCompleted : null
 
   return (
-    <main className="min-h-svh bg-bg px-5 pb-28 sm:px-8 sm:pb-12">
-      <header className="mx-auto flex w-full max-w-5xl items-center justify-between py-6">
+    <main className="relative isolate min-h-svh overflow-hidden bg-bg px-5 pb-28 sm:px-8 sm:pb-12">
+      <ParticleField />
+      <header className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between py-6">
         <span className="text-lg font-bold tracking-tight text-text">Break<span className="text-lime">Fit</span></span>
       </header>
 
-      <section className="mx-auto max-w-4xl">
+      <section className="relative z-10 mx-auto max-w-4xl">
         <Card className="relative overflow-hidden border-lime/20">
           <div className="summary-glow relative overflow-hidden px-5 py-8 text-center sm:px-10 sm:py-10">
             <ConfettiBurst />

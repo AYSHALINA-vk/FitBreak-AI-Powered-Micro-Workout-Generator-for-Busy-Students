@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { ArrowRight, BarChart3, CalendarDays, Clock3, Heart, Trophy } from 'lucide-react'
 import Button from '../components/Button.jsx'
 import Card from '../components/Card.jsx'
+import TiltCard from '../components/TiltCard.jsx'
 import { formatHistoryDate, getProgressStats } from '../lib/progressStats.js'
 
 const formatActiveMinutes = (seconds) => `${(seconds / 60).toFixed(seconds % 60 === 0 ? 0 : 1)}`
@@ -9,7 +10,8 @@ const formatDuration = (seconds) => `${Math.floor(seconds / 60)}:${String(second
 
 function MetricCard({ icon: Icon, label, value, detail }) {
   return (
-    <Card className="p-5 sm:p-6">
+    <TiltCard className="h-full">
+    <Card className="h-full p-5 sm:p-6">
       <span className="grid size-10 place-items-center rounded-2xl border border-lime/15 bg-lime/[0.07] text-lime">
         <Icon aria-hidden="true" size={18} />
       </span>
@@ -17,6 +19,7 @@ function MetricCard({ icon: Icon, label, value, detail }) {
       <p className="mt-1 text-2xl font-semibold tracking-tight text-text">{value}</p>
       <p className="mt-1 text-base text-muted">{detail}</p>
     </Card>
+    </TiltCard>
   )
 }
 

@@ -5,7 +5,7 @@ export default function Card({
   ...props
 }) {
   return (
-    <Element className={`rounded-3xl border border-border bg-card ${className}`} {...props}>
+    <Element className={`rounded-3xl border border-border glass-card ${className}`} {...props}>
       {children}
     </Element>
   )

@@ -2,6 +2,8 @@ import { ArrowLeft, Clock3, Dumbbell, HeartPulse, Info, Play } from 'lucide-reac
 import Button from '../components/Button.jsx'
 import Card from '../components/Card.jsx'
 import Pill from '../components/Pill.jsx'
+import TiltCard from '../components/TiltCard.jsx'
+import useReveal from '../hooks/useReveal.js'
 
 function formatTime(seconds) {
   const minutes = Math.floor(seconds / 60)
@@ -25,8 +27,11 @@ function formatTool(tool) {
 
 function ExerciseCard({ exercise, index, className = '', style }) {
   const isCooldown = exercise.kind === 'cooldown'
+  const reveal = useReveal()
 
   return (
+    <div className={reveal.className} ref={reveal.ref}>
+    <TiltCard>
     <Card as="article" className={`p-5 sm:p-6 ${className}`} style={style}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
@@ -64,6 +69,8 @@ function ExerciseCard({ exercise, index, className = '', style }) {
         </div>
       )}
     </Card>
+    </TiltCard>
+    </div>
   )
 }
 
