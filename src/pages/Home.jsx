@@ -10,7 +10,7 @@ const highlights = [
 
 function StudyStretchIllustration() {
   return (
-    <div aria-label="Student taking a stretch break at a study desk" className="relative mx-auto aspect-[1.12] w-full max-w-[390px]" role="img">
+    <div aria-label="Student taking a stretch break at a study desk" className="animate-float relative mx-auto aspect-[1.12] w-full max-w-[390px]" role="img">
       <div aria-hidden="true" className="absolute inset-[12%] rounded-full bg-lime/[0.08] blur-3xl" />
       <svg aria-hidden="true" className="relative size-full drop-shadow-[0_24px_38px_color-mix(in_srgb,var(--color-lime)_10%,transparent)]" fill="none" viewBox="0 0 400 360">
         <path d="M43 222c34-84 97-127 169-115 65 11 104 88 159 69" stroke="var(--color-lime)" strokeLinecap="round" strokeOpacity=".55" strokeWidth="3" />
@@ -60,20 +60,20 @@ export default function Home({ onStart }) {
         <section aria-labelledby="home-title" className="flex flex-1 flex-col items-center justify-center pb-2 pt-3 text-center">
           <StudyStretchIllustration />
 
-          <h1 className="mt-1 text-5xl font-bold leading-[1.02] tracking-[-0.055em] text-text sm:text-6xl" id="home-title">
+          <h1 className="animate-fade-up animate-stagger mt-1 text-5xl font-bold leading-[1.02] tracking-[-0.055em] text-text sm:text-6xl" id="home-title" style={{ '--stagger': 0 }}>
             Small breaks.<br />Better health.
           </h1>
-          <h2 className="mt-5 text-xl font-semibold leading-7 text-text sm:text-2xl">
+          <h2 className="animate-fade-up animate-stagger mt-5 text-xl font-semibold leading-7 text-text sm:text-2xl" style={{ '--stagger': 1 }}>
             The AI-powered micro-workout web app for busy students.
           </h2>
-          <p className="mt-4 max-w-lg text-lg leading-7 text-muted">
+          <p className="animate-fade-up animate-stagger mt-4 max-w-lg text-lg leading-7 text-muted" style={{ '--stagger': 2 }}>
             Turn study breaks into quick health boosts. 5, 10, or 15 minutes tailored to your space.
           </p>
 
           <Card className="mt-6 w-full p-5 text-left sm:p-6">
             <ul className="space-y-4">
               {highlights.map((highlight) => (
-                <li className="flex items-center gap-3 text-lg font-medium leading-6 text-text" key={highlight}>
+                <li className="animate-fade-up animate-stagger flex items-center gap-3 text-lg font-medium leading-6 text-text" key={highlight} style={{ '--stagger': index + 3 }}>
                   <span className="grid size-8 shrink-0 place-items-center rounded-full bg-lime text-bg">
                     <Check aria-hidden="true" size={18} strokeWidth={3} />
                   </span>
@@ -83,8 +83,8 @@ export default function Home({ onStart }) {
             </ul>
           </Card>
 
-          <Button className="mt-5 min-h-16 w-full px-7 text-xl" onClick={onStart}>
-            Start Now <ArrowRight aria-hidden="true" size={21} />
+          <Button className="animate-fade-up animate-stagger animate-pulse-glow group mt-5 min-h-16 w-full px-7 text-xl" onClick={onStart} style={{ '--stagger': 6 }}>
+            Start Now <ArrowRight aria-hidden="true" className="motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-hover:translate-x-1" size={21} />
           </Button>
 
         </section>

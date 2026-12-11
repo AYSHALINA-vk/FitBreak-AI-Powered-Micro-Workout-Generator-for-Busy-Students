@@ -69,19 +69,6 @@ textarea:focus-visible {
   background: linear-gradient(145deg, transparent 43%, color-mix(in srgb, var(--color-lime) 8%, transparent) 43.2%, transparent 43.7%);
 }
 
-.equipment-reveal {
-  animation: equipment-reveal 180ms ease-out both;
-}
-
-@keyframes equipment-reveal {
-  from { opacity: 0; transform: translateY(-4px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .equipment-reveal { animation: none; }
-}
-
 .summary-glow {
   background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--color-success) 12%, transparent), transparent 60%);
 }
@@ -89,18 +76,6 @@ textarea:focus-visible {
 .phase-screen {
   position: relative;
   isolation: isolate;
-}
-
-.phase-screen.phase-flash::after {
-  position: fixed;
-  z-index: 60;
-  inset: 0;
-  border: 5px solid var(--phase-flash-color, var(--color-lime));
-  box-shadow: inset 0 0 38px color-mix(in srgb, var(--phase-flash-color, var(--color-lime)) 42%, transparent),
-    0 0 28px color-mix(in srgb, var(--phase-flash-color, var(--color-lime)) 46%, transparent);
-  content: "";
-  pointer-events: none;
-  animation: phase-edge-flash 450ms ease-out both;
 }
 
 .phase-screen-rest {
@@ -111,14 +86,128 @@ textarea:focus-visible {
   --phase-flash-color: var(--color-lime);
 }
 
-@keyframes phase-edge-flash {
-  from { opacity: 0.95; }
-  to { opacity: 0; }
-}
+/* CSS animations are opt-in only when the user has not requested reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .animate-pulse-glow { position: relative; isolation: isolate; }
+  .animate-pulse-glow::after {
+    position: absolute;
+    z-index: -1;
+    inset: -8px;
+    border-radius: inherit;
+    background: color-mix(in srgb, var(--color-lime) 18%, transparent);
+    box-shadow: 0 0 20px color-mix(in srgb, var(--color-lime) 42%, transparent);
+    content: "";
+    opacity: 0;
+    pointer-events: none;
+  }
+  .animate-draw-check { stroke-dasharray: 100; stroke-dashoffset: 0; }
+  .animate-bar-grow { transform-origin: bottom; }
+  .animate-slide-down { transform-origin: top; }
 
-@media (prefers-reduced-motion: reduce) {
+  .equipment-reveal {
+    animation: equipment-reveal 180ms ease-out both;
+  }
+
   .phase-screen.phase-flash::after {
-    display: none;
-    animation: none;
+    position: fixed;
+    z-index: 60;
+    inset: 0;
+    border: 5px solid var(--phase-flash-color, var(--color-lime));
+    box-shadow: inset 0 0 38px color-mix(in srgb, var(--phase-flash-color, var(--color-lime)) 42%, transparent),
+      0 0 28px color-mix(in srgb, var(--phase-flash-color, var(--color-lime)) 46%, transparent);
+    content: "";
+    pointer-events: none;
+    animation: phase-edge-flash 400ms ease-out both;
+  }
+
+  .animate-fade-up { animation: fade-up 450ms ease-out both; }
+  .route-transition { --fade-up-distance: 8px; animation-duration: 250ms; }
+  .animate-fade-in { animation: fade-in 300ms ease-out both; }
+  .animate-fade-out-fast { animation: fade-out-fast 150ms ease-out both; }
+  .animate-pop { animation: pop 250ms ease-out both; }
+  .animate-float { animation: float 4s ease-in-out infinite; }
+  .animate-pulse-glow::after { animation: pulse-glow 1.6s ease-in-out infinite; }
+  .animate-draw-check { animation: draw-check 600ms ease-out both; }
+  .animate-slide-down { animation: slide-down 300ms ease-out both; }
+  .animate-bar-grow { animation: bar-grow 600ms ease-out both; }
+  .animate-confetti-fall { animation: confetti-fall 1.8s ease-in both; }
+  .animate-stagger { animation-delay: calc(var(--stagger, 0) * 80ms); }
+  .animate-stagger-60 { animation-delay: calc(var(--stagger, 0) * 60ms); }
+  .animate-countdown-pulse { animation: countdown-pulse 800ms ease-in-out both; }
+  .animate-phase-banner { animation: phase-banner-in 300ms ease-out both; }
+  .timer-ring-progress { transition: stroke-dashoffset 1s linear; }
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(var(--fade-up-distance, 12px)); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes fade-out-fast {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+
+  @keyframes pop {
+    0% { opacity: 0; transform: scale(0.9); }
+    72% { opacity: 1; transform: scale(1.05); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% { opacity: 0.35; transform: scale(0.96); }
+    50% { opacity: 0.85; transform: scale(1.06); }
+  }
+
+  @keyframes draw-check {
+    from { stroke-dashoffset: 100; }
+    to { stroke-dashoffset: 0; }
+  }
+
+  @keyframes slide-down {
+    from { opacity: 0; transform: translateY(-8px) scaleY(0.96); }
+    to { opacity: 1; transform: translateY(0) scaleY(1); }
+  }
+
+  @keyframes bar-grow {
+    from { opacity: 0; transform: scaleY(0); }
+    to { opacity: 1; transform: scaleY(1); }
+  }
+
+  @keyframes confetti-fall {
+    0% { opacity: 0; transform: translateY(-10px) rotate(0deg); }
+    12% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(120px) rotate(220deg); }
+  }
+
+  @keyframes equipment-reveal {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes phase-edge-flash {
+    from { opacity: 0.95; }
+    to { opacity: 0; }
+  }
+
+  @keyframes countdown-pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+  }
+
+  @keyframes phase-banner-in {
+    from { opacity: 0; transform: translateY(-12px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 }
+
+:root { --stagger: 0; }

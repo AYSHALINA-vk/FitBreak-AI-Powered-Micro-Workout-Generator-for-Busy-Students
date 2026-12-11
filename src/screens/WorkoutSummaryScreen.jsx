@@ -1,19 +1,95 @@
+import { useEffect, useState } from 'react'
 import { ArrowLeft, Check, Clock3, Footprints } from 'lucide-react'
 import Button from '../components/Button.jsx'
 import Card from '../components/Card.jsx'
 import { exerciseDatabase } from '../data/exercises.js'
 import { getCompletedExerciseIdsToday } from '../lib/progressStorage.js'
 import { getProgressStats } from '../lib/progressStats.js'
+import useReducedMotion from '../hooks/useReducedMotion.js'
 
 const formatDuration = (seconds) => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`
 const formatMinutes = (seconds) => `${(seconds / 60).toFixed(seconds % 60 === 0 ? 0 : 1)} min`
+const confettiColors = ['var(--color-lime)', 'var(--color-text)', 'var(--color-rest)']
+const confettiPieces = Array.from({ length: 26 }, (_, index) => ({
+  id: index,
+  left: `${(index * 37) % 100}%`,
+  delay: `${(index % 5) * 50}ms`,
+  width: `${index % 3 === 0 ? 7 : 5}px`,
+  height: `${index % 2 === 0 ? 11 : 7}px`,
+  color: confettiColors[index % confettiColors.length],
+  radius: index % 2 === 0 ? '1px' : '999px',
+}))
+
+function AnimatedCount({ value, format }) {
+  const prefersReducedMotion = useReducedMotion()
+  const [count, setCount] = useState(() => (prefersReducedMotion ? value : 0))
+
+  useEffect(() => {
+    if (prefersReducedMotion) {
+      setCount(value)
+      return undefined
+    }
+
+    let startTime = null
+    let frameId
+    const updateCount = (timestamp) => {
+      if (startTime === null) startTime = timestamp
+      const progress = Math.min(1, (timestamp - startTime) / 800)
+      const easedProgress = 1 - ((1 - progress) ** 3)
+      setCount(Math.round(value * easedProgress))
+      if (progress < 1) frameId = window.requestAnimationFrame(updateCount)
+    }
+
+    frameId = window.requestAnimationFrame(updateCount)
+    return () => window.cancelAnimationFrame(frameId)
+  }, [prefersReducedMotion, value])
+
+  return format(prefersReducedMotion ? value : count)
+}
+
+function ConfettiBurst() {
+  const prefersReducedMotion = useReducedMotion()
+  const [visible, setVisible] = useState(false)
+
+  useEffect(() => {
+    if (prefersReducedMotion) {
+      setVisible(false)
+      return undefined
+    }
+
+    setVisible(true)
+    const timeoutId = window.setTimeout(() => setVisible(false), 2000)
+    return () => window.clearTimeout(timeoutId)
+  }, [prefersReducedMotion])
+
+  if (!visible || prefersReducedMotion) return null
+
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+      {confettiPieces.map((piece) => (
+        <span
+          className="animate-confetti-fall absolute top-0"
+          key={piece.id}
+          style={{
+            left: piece.left,
+            width: piece.width,
+            height: piece.height,
+            backgroundColor: piece.color,
+            borderRadius: piece.radius,
+            animationDelay: piece.delay,
+          }}
+        />
+      ))}
+    </div>
+  )
+}
 
 function CelebrationMark() {
   return (
     <div aria-hidden="true" className="relative mx-auto grid size-24 place-items-center">
       <span className="absolute inset-2 rounded-full bg-lime/20 blur-2xl" />
-      <span className="relative grid size-16 place-items-center rounded-full bg-lime text-bg shadow-[0_0_36px_color-mix(in_srgb,var(--color-lime)_45%,transparent)]">
-        <Check size={32} strokeWidth={3} />
+      <span className="animate-pop relative grid size-16 place-items-center rounded-full bg-lime text-bg shadow-[0_0_36px_color-mix(in_srgb,var(--color-lime)_45%,transparent)]">
+        <Check className="animate-draw-check" size={32} strokeWidth={3} />
       </span>
       <span className="absolute left-0 top-3 size-2 rotate-12 rounded-sm bg-rest" />
       <span className="absolute right-1 top-6 size-2 rounded-full bg-success" />
@@ -24,13 +100,15 @@ function CelebrationMark() {
   )
 }
 
-function StatCard({ icon: Icon, label, value }) {
+function StatCard({ icon: Icon, label, value, formatValue }) {
   return (
     <Card className="p-5 sm:p-6">
       <span className="grid size-11 place-items-center rounded-2xl bg-lime/10 text-lime">
         <Icon aria-hidden="true" size={21} />
       </span>
-      <p className="mt-5 text-3xl font-semibold tabular-nums tracking-tight text-text">{value}</p>
+      <p className="mt-5 text-3xl font-semibold tabular-nums tracking-tight text-text">
+        {typeof value === 'number' && formatValue ? <AnimatedCount format={formatValue} value={value} /> : value}
+      </p>
       <p className="mt-1 text-base font-medium text-muted">{label}</p>
     </Card>
   )
@@ -45,13 +123,13 @@ function WeeklyActivity({ history }) {
       <h2 className="text-xl font-semibold text-text">This week</h2>
       <p className="mt-1 text-base text-muted">Active time by day</p>
       <div aria-label="Weekly activity chart based on saved workouts" className="mt-5 grid grid-cols-7 gap-2" role="img">
-        {weeklyActivity.map((day) => {
+        {weeklyActivity.map((day, index) => {
           const height = day.activeSeconds === 0 ? 4 : Math.max(8, (day.activeSeconds / maximum) * 104)
           return (
             <div className="flex min-w-0 flex-col items-center gap-2" key={day.dateKey}>
               <span className="text-center text-xs tabular-nums text-muted">{day.activeSeconds ? formatMinutes(day.activeSeconds) : '—'}</span>
               <div className="flex h-28 w-full items-end justify-center rounded-xl bg-bg px-1">
-                <span className="w-full max-w-7 rounded-full bg-lime shadow-[0_0_14px_color-mix(in_srgb,var(--color-lime)_25%,transparent)]" style={{ height: `${height}px` }} />
+                <span className="animate-bar-grow animate-stagger-60 w-full max-w-7 rounded-full bg-lime shadow-[0_0_14px_color-mix(in_srgb,var(--color-lime)_25%,transparent)]" style={{ height: `${height}px`, '--stagger': index }} />
               </div>
               <span className="text-sm font-medium text-muted">{day.label}</span>
             </div>
@@ -78,7 +156,9 @@ export default function WorkoutSummaryScreen({ onMarkDone, onBackToExercises, re
 
       <section className="mx-auto max-w-4xl">
         <Card className="relative overflow-hidden border-lime/20">
-          <div className="summary-glow px-5 py-8 text-center sm:px-10 sm:py-10">
+          <div className="summary-glow relative overflow-hidden px-5 py-8 text-center sm:px-10 sm:py-10">
+            <ConfettiBurst />
+            <div className="relative z-10">
             <CelebrationMark />
             <h1 className="mt-3 text-3xl font-semibold tracking-tight text-text sm:text-4xl">Workout complete!</h1>
             <p className="mx-auto mt-3 max-w-xl text-lg leading-7 text-muted">
@@ -86,8 +166,8 @@ export default function WorkoutSummaryScreen({ onMarkDone, onBackToExercises, re
             </p>
 
             <div className="mx-auto mt-7 grid max-w-lg grid-cols-2 gap-3 text-left">
-              <StatCard icon={Clock3} label="Time" value={formatDuration(record.totalSeconds)} />
-              <StatCard icon={Footprints} label="Sets completed" value={setsCompleted ?? '—'} />
+              <StatCard formatValue={formatDuration} icon={Clock3} label="Time" value={record.totalSeconds} />
+              <StatCard formatValue={(count) => String(count)} icon={Footprints} label="Sets completed" value={setsCompleted ?? '—'} />
             </div>
 
             <div className="mx-auto mt-7 flex max-w-lg flex-col gap-3 sm:flex-row">
@@ -95,6 +175,7 @@ export default function WorkoutSummaryScreen({ onMarkDone, onBackToExercises, re
               <Button className="flex-1" onClick={onBackToExercises} variant="secondary">
                 <ArrowLeft aria-hidden="true" size={17} /> Back to exercises
               </Button>
+            </div>
             </div>
           </div>
           {storageWarning && <p className="border-t border-border px-5 py-3 text-base leading-6 text-warn" role="status">{storageWarning}</p>}

@@ -23,11 +23,11 @@ function formatTool(tool) {
   return tool.replace(/\b\w/g, (letter) => letter.toUpperCase())
 }
 
-function ExerciseCard({ exercise, index }) {
+function ExerciseCard({ exercise, index, className = '', style }) {
   const isCooldown = exercise.kind === 'cooldown'
 
   return (
-    <Card as="article" className="p-5 sm:p-6">
+    <Card as="article" className={`p-5 sm:p-6 ${className}`} style={style}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
           <span className={`grid size-10 shrink-0 place-items-center rounded-2xl ${isCooldown ? 'bg-lime/10 text-lime' : 'bg-card/70 text-text'}`}>
@@ -123,7 +123,13 @@ export default function WorkoutScreen({ generationNotice, onBack, onStart, worko
         <div className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
           <div className="space-y-3">
             {workout.exercises.map((exercise, index) => (
-              <ExerciseCard exercise={exercise} index={index} key={exercise.id} />
+              <ExerciseCard
+                className="animate-fade-up animate-stagger"
+                exercise={exercise}
+                index={index}
+                key={exercise.id}
+                style={{ '--stagger': index }}
+              />
             ))}
           </div>
 

@@ -25,6 +25,9 @@ export default function WorkoutTimer({
   const ringCircumference = 2 * Math.PI * 110
   const safeProgress = Math.max(0, Math.min(100, progress))
   const dashOffset = ringCircumference * (1 - safeProgress / 100)
+  const [countdownMinutes, countdownRemainder] = remainingLabel.split(':').map(Number)
+  const countdownSeconds = (countdownMinutes * 60) + countdownRemainder
+  const pulseCountdown = !paused && countdownSeconds > 0 && countdownSeconds <= 5
 
   return (
     <main className={`phase-screen min-h-svh bg-bg px-5 pb-8 sm:px-8 ${isRest ? 'phase-screen-rest' : 'phase-screen-exercise'} ${phaseFlash ? 'phase-flash' : ''}`}>
@@ -37,7 +40,7 @@ export default function WorkoutTimer({
       </header>
 
       <section className="mx-auto max-w-4xl pt-5 sm:pt-7">
-        <div className={`rounded-2xl px-4 py-3 text-center text-base font-bold uppercase tracking-[0.18em] ${isRest ? 'bg-rest text-bg' : 'bg-lime text-bg'}`}>
+        <div className={`rounded-2xl px-4 py-3 text-center text-base font-bold uppercase tracking-[0.18em] ${isRest ? 'bg-rest text-bg' : 'bg-lime text-bg'} ${phaseFlash ? 'animate-phase-banner' : ''}`}>
           {isRest ? 'Rest' : 'Exercise'}
         </div>
 
@@ -77,16 +80,17 @@ export default function WorkoutTimer({
                   cx="130"
                   cy="130"
                   r="110"
+                  className="timer-ring-progress"
                   stroke={ringColor}
                   strokeDasharray={ringCircumference}
                   strokeDashoffset={dashOffset}
                   strokeLinecap="round"
                   strokeWidth="16"
-                  style={{ filter: `drop-shadow(0 0 12px color-mix(in srgb, ${ringColor} 50%, transparent))`, transition: 'stroke-dashoffset 200ms linear' }}
+                  style={{ filter: `drop-shadow(0 0 12px color-mix(in srgb, ${ringColor} 50%, transparent))` }}
                 />
               </svg>
               <div className="absolute inset-0 grid place-items-center rounded-full">
-                <span className={`text-[clamp(4rem,17vw,7rem)] font-semibold tabular-nums leading-none tracking-[-0.06em] ${isRest ? 'text-rest' : 'text-text'}`}>
+                <span key={pulseCountdown ? remainingLabel : 'countdown'} className={`${pulseCountdown ? 'animate-countdown-pulse' : ''} text-[clamp(4rem,17vw,7rem)] font-semibold tabular-nums leading-none tracking-[-0.06em] ${isRest ? 'text-rest' : 'text-text'}`}>
                   {remainingLabel}
                 </span>
               </div>
@@ -116,7 +120,10 @@ export default function WorkoutTimer({
 
         <div className="mx-auto mt-5 flex max-w-2xl gap-3">
           <Button className="min-h-14 flex-1 px-4" onClick={onPause} variant="secondary">
-            {paused ? <CirclePlay aria-hidden="true" size={19} /> : <CirclePause aria-hidden="true" size={19} />}
+            <span aria-hidden="true" className="relative grid size-5 shrink-0 place-items-center">
+              <CirclePause className={`absolute motion-safe:transition-opacity motion-safe:duration-150 ${paused ? 'opacity-0' : 'opacity-100'}`} size={19} />
+              <CirclePlay className={`absolute motion-safe:transition-opacity motion-safe:duration-150 ${paused ? 'opacity-100' : 'opacity-0'}`} size={19} />
+            </span>
             {paused ? 'Resume' : 'Pause'}
           </Button>
           <Button className="min-h-14 flex-1 px-4" onClick={onSkip}>

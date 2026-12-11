@@ -3,6 +3,7 @@ import { Check } from 'lucide-react'
 import Button from '../components/Button.jsx'
 import Card from '../components/Card.jsx'
 import WorkoutTimer from '../components/WorkoutTimer.jsx'
+import useReducedMotion from '../hooks/useReducedMotion.js'
 import {
   advanceTimerToNow,
   createTimerState,
@@ -22,6 +23,7 @@ export default function ActiveWorkoutScreen({ onComplete, onQuit, workout }) {
   const [timer, setTimer] = useState(() => createTimerState(timeline))
   const [quitConfirmation, setQuitConfirmation] = useState(false)
   const [phaseFlash, setPhaseFlash] = useState(false)
+  const prefersReducedMotion = useReducedMotion()
   const timerRef = useRef(timer)
   const resumeAfterQuitRef = useRef(false)
   const completionHandledRef = useRef(false)
@@ -128,15 +130,19 @@ export default function ActiveWorkoutScreen({ onComplete, onQuit, workout }) {
 
   useEffect(() => {
     if (!currentSegment) return undefined
+    if (prefersReducedMotion) {
+      setPhaseFlash(false)
+      return undefined
+    }
 
     setPhaseFlash(false)
     const frameId = window.requestAnimationFrame(() => setPhaseFlash(true))
-    const timeoutId = window.setTimeout(() => setPhaseFlash(false), 450)
+    const timeoutId = window.setTimeout(() => setPhaseFlash(false), 400)
     return () => {
       window.cancelAnimationFrame(frameId)
       window.clearTimeout(timeoutId)
     }
-  }, [currentSegment?.phase, timer.segmentIndex])
+  }, [currentSegment?.phase, prefersReducedMotion, timer.segmentIndex])
 
   return (
     <>

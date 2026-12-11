@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, ChevronDown, X } from 'lucide-react'
+import { ArrowLeft, ChevronDown, LoaderCircle, X } from 'lucide-react'
 import Button from '../components/Button.jsx'
 import Card from '../components/Card.jsx'
 import Chip from '../components/Chip.jsx'
+import useReducedMotion from '../hooks/useReducedMotion.js'
 
 const options = [
   { key: 'time', label: 'How much time?', choices: ['5 min', '10 min', '15 min'] },
@@ -23,9 +24,11 @@ function Brand() {
 
 export default function PersonalisationScreen({ onBack, onGenerate, onPreferencesChange, isGenerating, generationError, preferences }) {
   const [customTools, setCustomTools] = useState([])
+  const [removingTools, setRemovingTools] = useState([])
   const [toolInput, setToolInput] = useState('')
   const [toolError, setToolError] = useState('')
   const [gymOpen, setGymOpen] = useState(preferences.environment === 'Gym')
+  const prefersReducedMotion = useReducedMotion()
   const selectedTools = Array.isArray(preferences.equipment) ? preferences.equipment : []
   const updateTools = (nextTools) => onPreferencesChange((current) => ({ ...current, equipment: nextTools }))
 
@@ -46,6 +49,38 @@ export default function PersonalisationScreen({ onBack, onGenerate, onPreference
     }
     updateTools([...selectedTools, tool])
     setToolError('')
+  }
+
+  const removeCustomTool = (tool) => {
+    if (removingTools.includes(tool)) return
+    onPreferencesChange((current) => ({
+      ...current,
+      equipment: current.equipment.filter((item) => toolKey(item) !== toolKey(tool)),
+    }))
+    const finishRemoval = () => {
+      setCustomTools((current) => current.filter((item) => toolKey(item) !== toolKey(tool)))
+      setRemovingTools((current) => current.filter((item) => item !== tool))
+    }
+    if (prefersReducedMotion) return finishRemoval()
+    setRemovingTools((current) => [...current, tool])
+    window.setTimeout(finishRemoval, 150)
+  }
+
+  const clearAllTools = () => {
+    updateTools([])
+    setToolInput('')
+    setToolError('')
+    if (customTools.length === 0) return
+    if (prefersReducedMotion) {
+      setCustomTools([])
+      setRemovingTools([])
+    } else {
+      setRemovingTools(customTools)
+      window.setTimeout(() => {
+        setCustomTools([])
+        setRemovingTools([])
+      }, 150)
+    }
   }
 
   const addCustomTool = () => {
@@ -80,7 +115,7 @@ export default function PersonalisationScreen({ onBack, onGenerate, onPreference
   }
 
   const renderToolChips = (tools) => tools.map((tool) => (
-    <Chip className="text-lg" key={tool} onClick={() => toggleTool(tool)} selected={selectedTools.some((item) => toolKey(item) === toolKey(tool))}>{tool}</Chip>
+    <Chip className={`text-lg ${selectedTools.some((item) => toolKey(item) === toolKey(tool)) ? 'animate-pop' : ''}`} key={tool} onClick={() => toggleTool(tool)} selected={selectedTools.some((item) => toolKey(item) === toolKey(tool))}>{tool}</Chip>
   ))
 
   return (
@@ -103,11 +138,11 @@ export default function PersonalisationScreen({ onBack, onGenerate, onPreference
                   <fieldset className="min-w-0" disabled={isGenerating}>
                     <legend className="mb-3 text-lg font-semibold text-text">{label}</legend>
                     <div className="flex flex-wrap gap-2">
-                      {choices.map((choice) => <Chip key={choice} onClick={() => updatePreference(key, choice)} selected={preferences[key] === choice}>{choice}</Chip>)}
+                      {choices.map((choice) => <Chip className={preferences[key] === choice ? 'animate-pop' : ''} key={choice} onClick={() => updatePreference(key, choice)} selected={preferences[key] === choice}>{choice}</Chip>)}
                     </div>
                   </fieldset>
                   {preferences.equipmentAvailability === 'Available' && (
-                    <Card className="equipment-reveal mt-4 p-5" aria-labelledby="nearby-tools-title">
+                    <Card className="animate-slide-down mt-4 p-5" aria-labelledby="nearby-tools-title">
                       <h2 id="nearby-tools-title" className="text-lg font-semibold text-text">What do you have nearby?</h2>
                       <div className="mt-4">
                         <h3 className="mb-2 text-lg font-medium text-muted">Around the room</h3>
@@ -132,13 +167,13 @@ export default function PersonalisationScreen({ onBack, onGenerate, onPreference
                         <Button className="min-h-12" disabled={isGenerating} type="submit">Add</Button>
                       </form>
                       {customTools.length > 0 && <div className="mt-3 flex flex-wrap gap-2">{customTools.map((tool) => (
-                        <span key={tool} className="inline-flex min-h-12 items-center gap-1 rounded-full border border-lime/40 bg-lime/10 pl-4 text-lg text-lime">
-                          {tool}<button aria-label={`Remove ${tool}`} className="grid size-11 place-items-center rounded-full focus-visible:outline-3 focus-visible:outline-lime" disabled={isGenerating} onClick={() => toggleTool(tool)} type="button"><X aria-hidden="true" size={16} /></button>
+                        <span key={tool} className={`inline-flex min-h-12 items-center gap-1 rounded-full border border-lime/40 bg-lime/10 pl-4 text-lg text-lime ${removingTools.includes(tool) ? 'animate-fade-out-fast' : 'animate-pop'}`}>
+                          {tool}<button aria-label={`Remove ${tool}`} className="grid size-11 place-items-center rounded-full focus-visible:outline-3 focus-visible:outline-lime" disabled={isGenerating || removingTools.includes(tool)} onClick={() => removeCustomTool(tool)} type="button"><X aria-hidden="true" size={16} /></button>
                         </span>
                       ))}</div>}
                       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                        <p className="text-lg text-muted">{selectedTools.length} of 15 tools selected</p>
-                        <Button className="min-h-11 px-4" disabled={isGenerating || selectedTools.length === 0} onClick={() => { updateTools([]); setCustomTools([]); setToolInput(''); setToolError('') }} variant="secondary">Clear all</Button>
+                        <p key={selectedTools.length} className="animate-pop text-lg text-muted">{selectedTools.length} of 15 tools selected</p>
+                        <Button className="min-h-11 px-4" disabled={isGenerating || selectedTools.length === 0} onClick={clearAllTools} variant="secondary">Clear all</Button>
                       </div>
                       {selectedTools.length === 0 && <p className="mt-2 text-lg text-muted">No tools picked, so we'll use a stable chair or desk.</p>}
                       <p aria-live="polite" className="mt-2 min-h-6 text-lg text-warn">{toolError}</p>
@@ -149,7 +184,7 @@ export default function PersonalisationScreen({ onBack, onGenerate, onPreference
                 <fieldset className="min-w-0" disabled={isGenerating} key={key}>
                   <legend className="mb-3 text-lg font-semibold text-text">{label}</legend>
                   <div className="flex flex-wrap gap-2">
-                    {choices.map((choice) => <Chip key={choice} onClick={() => updatePreference(key, choice)} selected={preferences[key] === choice}>{choice}</Chip>)}
+                    {choices.map((choice) => <Chip className={preferences[key] === choice ? 'animate-pop' : ''} key={choice} onClick={() => updatePreference(key, choice)} selected={preferences[key] === choice}>{choice}</Chip>)}
                   </div>
                 </fieldset>
               )
@@ -158,7 +193,9 @@ export default function PersonalisationScreen({ onBack, onGenerate, onPreference
         </Card>
         <p className="mt-5 text-lg leading-7 text-muted">Pick the tools you have nearby. Your workout will only use those.</p>
         <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
-          <Button className="min-h-13" disabled={isGenerating} onClick={onGenerate}>{isGenerating ? 'Generating with BreakFit...' : 'Generate workout'}</Button>
+          <Button className="min-h-13" disabled={isGenerating} onClick={onGenerate}>
+            {isGenerating ? <><LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" size={20} />Generating...</> : 'Generate workout'}
+          </Button>
           <span className="text-base text-muted">{isGenerating ? 'Checking timing and movement instructions.' : 'A personalized movement plan is prepared for your chosen time and space.'}</span>
         </div>
         {generationError && <p className="mt-4 text-lg leading-7 text-warn" role="status">{generationError}</p>}

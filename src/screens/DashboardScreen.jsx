@@ -34,7 +34,7 @@ function WeeklyActivity({ days }) {
           <p className="text-lg font-semibold tabular-nums text-lime">{formatActiveMinutes(weeklyMinutes)} min</p>
       </div>
       <div aria-label="Active minutes for each day this week" className="mt-6 grid grid-cols-7 gap-2 sm:gap-4" role="img">
-        {days.map((day) => {
+        {days.map((day, index) => {
           const minutes = day.activeSeconds / 60
           const height = minutes === 0 ? 5 : Math.max(12, (day.activeSeconds / maxSeconds) * 100)
           return (
@@ -44,8 +44,8 @@ function WeeklyActivity({ days }) {
               </span>
               <div className="flex h-24 w-full items-end justify-center rounded-xl bg-card/40 p-1.5 sm:h-32">
                 <div
-                  className={`w-full max-w-8 rounded-lg ${minutes > 0 ? 'bg-lime shadow-lime/15' : 'bg-border'}`}
-                  style={{ height: `${height}%` }}
+                  className={`animate-bar-grow animate-stagger-60 w-full max-w-8 rounded-lg ${minutes > 0 ? 'bg-lime shadow-lime/15' : 'bg-border'}`}
+                  style={{ height: `${height}%`, '--stagger': index }}
                 />
               </div>
               <span className="text-sm font-medium text-muted">{day.label}</span>

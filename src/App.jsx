@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import MobileTabBar from './components/MobileTabBar.jsx'
 import Exercises from './pages/Exercises.jsx'
 import ExerciseDetail from './pages/ExerciseDetail.jsx'
@@ -35,13 +35,34 @@ export default function App() {
   const [sessionId, setSessionId] = useState('')
   const generationInFlight = useRef(false)
   const workoutOrigin = useRef('workout')
+  const pageContentRef = useRef(null)
+  const previousScreenRef = useRef(screen)
+
+  useEffect(() => {
+    if (previousScreenRef.current === screen) return undefined
+    previousScreenRef.current = screen
+
+    const frameId = window.requestAnimationFrame(() => {
+      const heading = pageContentRef.current?.querySelector('h1, [data-page-heading]')
+      if (!heading) return
+      if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1')
+      heading.focus({ preventScroll: true })
+    })
+
+    return () => window.cancelAnimationFrame(frameId)
+  }, [screen])
 
   const navigateHome = () => setScreen('landing')
   const navigateExercises = () => setScreen('exercises')
   const navigateProgress = () => setScreen('dashboard')
+  const renderPage = (content) => (
+    <div className="route-transition animate-fade-up" key={screen} ref={pageContentRef}>
+      {content}
+    </div>
+  )
   const withTabs = (content, activeTab) => (
     <>
-      {content}
+      {renderPage(content)}
       {screen !== 'activeWorkout' && screen !== 'landing' && (
         <MobileTabBar
           active={activeTab}
@@ -210,11 +231,13 @@ export default function App() {
 
   if (screen === 'activeWorkout') {
     return (
-      <ActiveWorkoutScreen
-        onComplete={handleWorkoutComplete}
-        onQuit={() => setScreen(workoutOrigin.current)}
-        workout={workout}
-      />
+      renderPage(
+        <ActiveWorkoutScreen
+          onComplete={handleWorkoutComplete}
+          onQuit={() => setScreen(workoutOrigin.current)}
+          workout={workout}
+        />,
+      )
     )
   }
 
