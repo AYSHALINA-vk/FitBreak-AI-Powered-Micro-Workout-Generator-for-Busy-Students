@@ -88,6 +88,7 @@ export default function App() {
       instructions: exercise.instructions,
       restSeconds: setIndex === 0 ? 15 : 0,
       equipmentLabel: exercise.requiresEquipment ? exercise.equipmentLabel : null,
+      equipment: [...(exercise.equipment ?? [])],
     })
     const cooldownExercise = {
       id: `${cooldown.id}-exercise-detail`,
@@ -97,6 +98,7 @@ export default function App() {
       instructions: cooldown.instructions,
       restSeconds: 0,
       equipmentLabel: null,
+      equipment: [],
     }
     const exercises = [movement(0), movement(1), cooldownExercise]
     const restSeconds = 15
@@ -127,16 +129,23 @@ export default function App() {
 
     try {
       await new Promise((resolve) => window.setTimeout(resolve, 600))
+      const selectedTools = preferences.equipmentAvailability === 'Available'
+        ? (preferences.equipment.length > 0 ? preferences.equipment : ['Chair', 'Desk'])
+        : []
       const nextWorkout = generateRoutine({
         time: preferences.time,
         goal: preferences.goal,
         location: preferences.environment,
         experience: preferences.level,
-        equipment: preferences.equipment,
+        equipment: selectedTools,
+        equipmentAvailability: preferences.equipmentAvailability,
         intensity: preferences.intensity,
       })
       setWorkout(nextWorkout)
-      setGenerationNotice(nextWorkout.note)
+      const defaultToolsNote = preferences.equipmentAvailability === 'Available' && preferences.equipment.length === 0
+        ? "No tools picked, so we'll use a stable chair or desk."
+        : ''
+      setGenerationNotice([defaultToolsNote, nextWorkout.note].filter(Boolean).join(' '))
       setScreen('workout')
     } catch (error) {
       setGenerationNotice(error instanceof Error

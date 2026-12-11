@@ -1,10 +1,21 @@
 import { cooldownDatabase, exerciseDatabase } from '../data/exercises.js'
+import { isExerciseSafeForPreferences } from './exerciseSafety.js'
 
 const EXPERIENCE_RANK = { Beginner: 0, Intermediate: 1, Advanced: 2 }
 const ACTIVE_TIME_SHARE = 0.75
 
 function normalize(value) {
   return String(value ?? '').trim().toLowerCase()
+}
+
+function normalizeTool(value) {
+  const tool = normalize(value)
+  return tool === 'table' ? 'desk' : tool
+}
+
+function toolsMatch(exercise, selectedTools) {
+  const selected = new Set((Array.isArray(selectedTools) ? selectedTools : []).map(normalizeTool))
+  return (exercise.equipment ?? []).every((tool) => selected.has(normalizeTool(tool)))
 }
 
 function getTargetSeconds(time) {
@@ -21,13 +32,13 @@ function matchesChoices(exercise, input, { ignoreIntensity = false, ignoreGoal =
   const equipment = input.equipment
   const userLevel = EXPERIENCE_RANK[experience] ?? 0
   const minimumLevel = EXPERIENCE_RANK[exercise.minLevel] ?? 0
-  const hasEquipment = normalize(equipment) !== 'none'
 
   return (
     (ignoreGoal || exercise.goals.some((goal) => normalize(goal) === normalize(input.goal)))
     && exercise.locations.some((place) => normalize(place) === normalize(location))
     && userLevel >= minimumLevel
-    && (!exercise.equipmentNeeded || hasEquipment)
+    && toolsMatch(exercise, equipment)
+    && isExerciseSafeForPreferences(exercise, input)
     && (ignoreIntensity || exercise.intensity.some((level) => normalize(level) === normalize(input.intensity)))
   )
 }
@@ -95,7 +106,10 @@ function buildSets(exercises, activeTargetSeconds) {
         sets: 1,
         instructions: exercise.instructions,
         restSeconds: Math.max(0, Math.floor(exercise.restSeconds ?? 15)),
-        equipmentLabel: exercise.equipmentNeeded,
+        equipmentLabel: exercise.equipmentLabel ?? null,
+        equipment: [...(exercise.equipment ?? [])],
+        safetyTip: exercise.safetyTip ?? null,
+        intervalStyle: exercise.intervalStyle ?? false,
       })
       activeSeconds += durationSeconds
     }
@@ -162,6 +176,7 @@ export function generateRoutine(input) {
     instructions: cooldown.instructions,
     restSeconds: 0,
     equipmentLabel: null,
+    equipment: [],
   })
   const activeSeconds = movementSeconds + cooldownSeconds
   const restSeconds = addShortRests(entries, totalSeconds, activeSeconds)
@@ -179,7 +194,8 @@ export function generateRoutine(input) {
       goal: input.goal,
       environment: location,
       level: experience,
-      equipment: input.equipment,
+      equipment: Array.isArray(input.equipment) ? [...input.equipment] : [],
+      equipmentAvailability: input.equipmentAvailability ?? 'None',
       intensity: input.intensity,
     },
     exercises: entries,

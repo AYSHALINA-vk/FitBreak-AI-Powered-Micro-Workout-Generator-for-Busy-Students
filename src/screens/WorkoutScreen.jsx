@@ -15,6 +15,14 @@ function PreferenceChip({ label, value }) {
   return <Pill className="normal-case tracking-normal">{label}: {value}</Pill>
 }
 
+function getToolsUsed(exercises) {
+  return [...new Set(exercises.flatMap((exercise) => exercise.kind === 'cooldown' ? [] : (exercise.equipment ?? [])))]
+}
+
+function formatTool(tool) {
+  return tool.replace(/\b\w/g, (letter) => letter.toUpperCase())
+}
+
 function ExerciseCard({ exercise, index }) {
   const isCooldown = exercise.kind === 'cooldown'
 
@@ -30,11 +38,10 @@ function ExerciseCard({ exercise, index }) {
               {isCooldown ? 'Cooldown' : exercise.setCount > 1 ? `Set ${exercise.setNumber} of ${exercise.setCount}` : 'Movement'} · {formatTime(exercise.durationSeconds)}
             </p>
             <h3 className="mt-1 text-lg font-semibold leading-snug text-text">{exercise.name}</h3>
-            {exercise.equipmentLabel && (
-              <span className="mt-2 inline-flex items-center gap-1.5 text-base text-lime">
-                <Dumbbell aria-hidden="true" size={16} /> Uses {exercise.equipmentLabel}
-              </span>
-            )}
+            <span className="mt-2 flex flex-wrap gap-2">
+              <Pill className="min-h-9 px-3 text-sm"><Dumbbell aria-hidden="true" size={14} /> {exercise.equipment?.length ? exercise.equipment.map(formatTool).join(' + ') : 'No equipment'}</Pill>
+              {exercise.intervalStyle && <Pill className="min-h-9 px-3 text-sm">Intervals</Pill>}
+            </span>
           </div>
         </div>
       </div>
@@ -47,6 +54,8 @@ function ExerciseCard({ exercise, index }) {
           </li>
         ))}
       </ol>
+
+      {exercise.safetyTip && <p className="mt-4 rounded-2xl border border-warn/25 bg-warn/5 p-4 text-lg leading-7 text-text"><span className="font-semibold text-warn">Safety tip:</span> {exercise.safetyTip}</p>}
 
       {exercise.restSeconds > 0 && (
         <div className="mt-5 flex items-center justify-between border-t border-border pt-4 text-base">
@@ -105,7 +114,10 @@ export default function WorkoutScreen({ generationNotice, onBack, onStart, worko
           <PreferenceChip label="Goal" value={workout.preferences.goal} />
           <PreferenceChip label="Space" value={workout.preferences.environment} />
           <PreferenceChip label="Intensity" value={workout.preferences.intensity} />
-          <PreferenceChip label="Equipment" value={workout.preferences.equipment} />
+          <span className="text-lg font-semibold text-text">Tools used:</span>
+          {getToolsUsed(workout.exercises).length > 0
+            ? getToolsUsed(workout.exercises).map((tool) => <Pill key={tool}>{formatTool(tool)}</Pill>)
+            : <Pill>No equipment</Pill>}
         </div>
 
         <div className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">

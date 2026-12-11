@@ -1,4 +1,15 @@
 import { cooldownDatabase, exerciseDatabase } from '../data/exercises.js'
+import { isExerciseSafeForPreferences } from './exerciseSafety.js'
+
+function normalizeTool(value) {
+  const normalized = String(value ?? '').trim().toLowerCase()
+  return normalized === 'table' ? 'desk' : normalized
+}
+
+function equipmentMatches(exercise, selectedTools) {
+  const selected = new Set((Array.isArray(selectedTools) ? selectedTools : []).map(normalizeTool))
+  return (exercise.equipment ?? []).every((tool) => selected.has(normalizeTool(tool)))
+}
 
 const intensityRestSeconds = {
   Low: 20,
@@ -32,7 +43,8 @@ export function getEligibleExercises(preferences) {
     && exercise.environments.includes(preferences.environment)
     && exercise.levels.includes(preferences.level)
     && exercise.intensities.includes(preferences.intensity)
-    && (preferences.equipment === 'Available' || !exercise.requiresEquipment)
+    && equipmentMatches(exercise, preferences.equipment)
+    && isExerciseSafeForPreferences(exercise, preferences)
   ))
 }
 
@@ -40,7 +52,7 @@ export function getEligibleCooldowns(preferences) {
   return cooldownDatabase.filter((item) => (
     item.goals.includes(preferences.goal)
     && item.environments.includes(preferences.environment)
-    && (preferences.equipment === 'Available' || !item.requiresEquipment)
+    && equipmentMatches(item, preferences.equipment)
   ))
 }
 
@@ -53,7 +65,7 @@ function selectExercises(preferences, count) {
   let cursor = 0
 
   for (let index = 0; index < count; index += 1) {
-    const pool = preferences.equipment === 'Available' && index === 0 && equipmentMoves.length > 0
+    const pool = preferences.equipment?.length > 0 && index === 0 && equipmentMoves.length > 0
       ? equipmentMoves
       : matching
     let candidate = pool[cursor % pool.length]
@@ -105,6 +117,9 @@ export function generateWorkout(preferences) {
     instructions: makeInstructions(exercise, preferences),
     restSeconds,
     equipmentLabel: exercise.requiresEquipment ? exercise.equipmentLabel : null,
+    equipment: [...(exercise.equipment ?? [])],
+    safetyTip: exercise.safetyTip ?? null,
+    intervalStyle: exercise.intervalStyle ?? false,
     kind: 'exercise',
   }))
 
@@ -118,6 +133,7 @@ export function generateWorkout(preferences) {
     ],
     restSeconds: 0,
     equipmentLabel: null,
+    equipment: [],
     kind: 'cooldown',
   })
 

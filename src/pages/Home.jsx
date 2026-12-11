@@ -3,9 +3,9 @@ import Button from '../components/Button.jsx'
 import Card from '../components/Card.jsx'
 
 const highlights = [
-  'Sign-language instructions',
-  'Visual timer, no sound needed',
-  'Track your completed workouts',
+  'AI-generated 5, 10 or 15 min routines',
+  'Designed for study desks & hostel rooms',
+  'Track streaks & build healthy study habits',
 ]
 
 function StudyStretchIllustration() {
@@ -39,12 +39,12 @@ function StudyStretchIllustration() {
 
 function Brand() {
   return (
-    <div className="flex items-center justify-center gap-3" aria-label="BreakFit">
+    <div className="flex items-center justify-center gap-3" aria-label="FitBreak">
       <span className="relative grid size-12 place-items-center text-lime">
         <Timer aria-hidden="true" size={42} strokeWidth={2.2} />
         <Zap aria-hidden="true" className="absolute left-[17px] top-[16px] fill-lime text-bg" size={14} strokeWidth={2.5} />
       </span>
-      <span className="text-3xl font-bold tracking-tight text-text">BreakFit</span>
+      <span className="text-3xl font-bold tracking-tight text-text">FitBreak</span>
     </div>
   )
 }
@@ -64,10 +64,10 @@ export default function Home({ onStart }) {
             Small breaks.<br />Better health.
           </h1>
           <h2 className="mt-5 text-xl font-semibold leading-7 text-text sm:text-2xl">
-            Personalised micro-workout routines for busy students.
+            The AI-powered micro-workout web app for busy students.
           </h2>
           <p className="mt-4 max-w-lg text-lg leading-7 text-muted">
-            Turn study breaks into quick health boosts. Choose 5, 10, or 15 minutes tailored to your space.
+            Turn study breaks into quick health boosts. 5, 10, or 15 minutes tailored to your space.
           </p>
 
           <Card className="mt-6 w-full p-5 text-left sm:p-6">
@@ -87,14 +87,6 @@ export default function Home({ onStart }) {
             Start Now <ArrowRight aria-hidden="true" size={21} />
           </Button>
 
-          <details className="mt-4 text-base text-muted">
-            <summary className="cursor-pointer font-medium underline decoration-border underline-offset-4 hover:text-lime focus-visible:outline-lime">
-              How we verify sign content
-            </summary>
-            <p className="mx-auto mt-3 max-w-md leading-6">
-              Sign-language instructions should be reviewed by Deaf and fluent signers for clarity and regional accuracy.
-            </p>
-          </details>
         </section>
       </div>
     </main>

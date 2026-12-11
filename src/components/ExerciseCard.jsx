@@ -24,6 +24,7 @@ function Thumbnail({ exercise }) {
 }
 
 export default function ExerciseCard({ exercise, doneToday = false, onSelect }) {
+  const formatTool = (tool) => tool.replace(/\b\w/g, (letter) => letter.toUpperCase())
   return (
     <Card as="article" className="group overflow-hidden transition-colors hover:border-lime/40">
       <button
@@ -48,6 +49,9 @@ export default function ExerciseCard({ exercise, doneToday = false, onSelect }) 
             <Pill className="min-h-9 px-3 text-sm">{exercise.durationSeconds} sec</Pill>
             <Pill className="min-h-9 px-3 text-sm">{exercise.sets} sets</Pill>
             <Pill className="min-h-9 px-3 text-sm">{exercise.displayLevel}</Pill>
+          </span>
+          <span className="mt-2 flex flex-wrap gap-2">
+            {(exercise.equipment?.length ? exercise.equipment : ['No equipment']).map((tool) => <Pill className="min-h-9 px-3 text-sm" key={tool}>{tool === 'No equipment' ? tool : formatTool(tool)}</Pill>)}
           </span>
           <span className="mt-3 inline-flex items-center gap-1 text-base font-semibold text-lime">
             View instructions <ArrowUpRight aria-hidden="true" size={16} />

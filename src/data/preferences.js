@@ -3,6 +3,7 @@ export const DEFAULT_PREFERENCES = {
   goal: 'Boost energy',
   environment: 'Hostel room',
   level: 'Beginner',
-  equipment: 'None',
+  equipmentAvailability: 'None',
+  equipment: [],
   intensity: 'Low',
 }

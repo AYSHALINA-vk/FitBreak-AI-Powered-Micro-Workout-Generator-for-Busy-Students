@@ -1,3 +1,5 @@
+import { gymExercises } from './gymExercises.js'
+
 const environments = ['Study desk', 'Hostel room', 'At home', 'Gym']
 const levels = ['Beginner', 'Intermediate', 'Advanced']
 const intensities = ['Low', 'Medium', 'High']
@@ -174,8 +176,8 @@ const rawExerciseDatabase = [
     levels,
     intensities,
     requiresEquipment: true,
-    equipmentLabel: 'stable chair or desk',
-    instructions: ['Stand beside a stable chair or desk and rest one hand on it.', 'Rise onto your toes, pause, and lower slowly while using light support.'],
+    equipmentLabel: 'stable chair',
+    instructions: ['Stand beside a stable chair and rest one hand on it.', 'Rise onto your toes, pause, and lower slowly while using light support.'],
   },
   {
     id: 'supported-side-stretch',
@@ -185,8 +187,8 @@ const rawExerciseDatabase = [
     levels,
     intensities,
     requiresEquipment: true,
-    equipmentLabel: 'stable chair or desk',
-    instructions: ['Stand beside a stable chair or desk and rest one hand on it.', 'Reach the other arm overhead and lean gently away, then switch sides.'],
+    equipmentLabel: 'stable chair',
+    instructions: ['Stand beside a stable chair and rest one hand on it.', 'Reach the other arm overhead and lean gently away, then switch sides.'],
   },
   {
     id: 'supported-hamstring-stretch',
@@ -196,7 +198,7 @@ const rawExerciseDatabase = [
     levels,
     intensities: ['Low', 'Medium'],
     requiresEquipment: true,
-    equipmentLabel: 'stable chair or desk',
+    equipmentLabel: 'stable chair',
     instructions: ['Rest one heel on a low, stable chair or extend one leg forward.', 'Keep your back long and hinge forward slightly until the stretch feels gentle.'],
   },
   {
@@ -240,27 +242,83 @@ const rawExerciseDatabase = [
     requiresEquipment: false,
     instructions: ['Start on your hands and knees with wrists under shoulders.', 'Gently round your back, then return to a neutral spine without forcing either position.'],
   },
+  {
+    id: 'water-bottle-curls', name: 'Water bottle curls', goals: ['Build strength'], environments, levels, intensities,
+    requiresEquipment: true, equipmentLabel: 'water bottle',
+    instructions: ['Hold a comfortably filled bottle in each hand or one bottle at a time.', 'Keep elbows close to your sides and curl slowly, then lower with control.'],
+  },
+  {
+    id: 'backpack-row', name: 'Backpack rows', goals: ['Build strength'], environments: ['Hostel room', 'At home', 'Gym'], levels, intensities: ['Low', 'Medium'],
+    requiresEquipment: true, equipmentLabel: 'backpack',
+    instructions: ['Use a light backpack with its straps secure and hinge slightly at your hips.', 'Pull it toward your waist with both hands, then lower slowly.'],
+  },
+  {
+    id: 'towel-pull-apart', name: 'Towel pull-aparts', goals: ['Build strength', 'Flexibility'], environments, levels, intensities,
+    requiresEquipment: true, equipmentLabel: 'towel',
+    instructions: ['Hold a towel in front of your chest with hands comfortably apart.', 'Gently pull outward to create light tension, then release without shrugging.'],
+  },
+  {
+    id: 'resistance-band-row', name: 'Resistance band rows', goals: ['Build strength'], environments, levels, intensities,
+    requiresEquipment: true, equipmentLabel: 'resistance band',
+    instructions: ['Hold a resistance band securely with light tension and shoulders relaxed.', 'Draw your elbows back, then return slowly without letting the band snap.'],
+  },
+  {
+    id: 'dumbbell-press', name: 'Seated dumbbell press', goals: ['Build strength'], environments: ['Hostel room', 'At home', 'Gym'], levels, intensities: ['Low', 'Medium'],
+    requiresEquipment: true, equipmentLabel: 'dumbbells',
+    instructions: ['Sit or stand tall with light dumbbells at shoulder height.', 'Press upward only through a comfortable range, then lower with control.'],
+  },
+  {
+    id: 'yoga-mat-mobility', name: 'Mat-supported mobility', goals: ['Flexibility', 'Stay active'], environments: ['Hostel room', 'At home', 'Gym'], levels, intensities: ['Low', 'Medium'],
+    requiresEquipment: true, equipmentLabel: 'yoga mat',
+    instructions: ['Kneel or sit comfortably on a non-slip mat.', 'Shift gently through a comfortable range, keeping movements slow and controlled.'],
+  },
+  {
+    id: 'stair-step-ups', name: 'Low step-ups', goals: ['Boost energy', 'Stay active'], environments: ['Hostel room', 'At home', 'Gym'], levels, intensities: ['Low', 'Medium'],
+    requiresEquipment: true, equipmentLabel: 'stairs',
+    instructions: ['Use a low, sturdy step and keep a hand near a stable support if needed.', 'Step up and down slowly, alternating the leading foot.'],
+  },
 ]
+
+const equipmentByExerciseId = {
+  'chair-sit-to-stand': ['chair'],
+  'desk-incline-push-up': ['desk'],
+  'wall-push-up': ['wall'],
+  'supported-calf-raise': ['chair'],
+  'supported-side-stretch': ['chair'],
+  'supported-hamstring-stretch': ['chair'],
+  'chair-squat': ['chair'],
+  'water-bottle-curls': ['water bottle'],
+  'backpack-row': ['backpack'],
+  'towel-pull-apart': ['towel'],
+  'resistance-band-row': ['resistance band'],
+  'dumbbell-press': ['dumbbells'],
+  'yoga-mat-mobility': ['yoga mat'],
+  'stair-step-ups': ['stairs'],
+}
 
 // ASSUMPTION: The library currently has no per-exercise media or set metadata.
 // Keep these demo defaults explicit so the UI can show useful, editable cards
 // without implying that an image or sign video has already been verified.
-export const exerciseDatabase = rawExerciseDatabase.map((exercise) => ({
-  ...exercise,
-  locations: exercise.environments,
-  minLevel: exercise.levels[0],
-  equipmentNeeded: exercise.requiresEquipment ? exercise.equipmentLabel : null,
-  intensity: exercise.intensities,
-  durationSeconds: 45,
-  sets: 2,
-  restSeconds: 15,
-  displayLevel: exercise.levels[0],
-  thumbnailUrl: null,
-  signVideoUrl: null,
-  signCaption: `${exercise.name} in sign language`,
-  stepImages: exercise.instructions.map(() => null),
-  verified: false,
-}))
+export const exerciseDatabase = [...rawExerciseDatabase, ...gymExercises].map((exercise) => {
+  const equipment = exercise.equipment ?? equipmentByExerciseId[exercise.id] ?? []
+  return {
+    ...exercise,
+    equipment,
+    locations: exercise.environments,
+    minLevel: exercise.levels[0],
+    equipmentNeeded: equipment[0] ?? null,
+    intensity: exercise.intensities,
+    durationSeconds: exercise.durationSeconds ?? 45,
+    sets: exercise.sets ?? 2,
+    restSeconds: exercise.restSeconds ?? 15,
+    displayLevel: exercise.levels[0],
+    thumbnailUrl: null,
+    signVideoUrl: null,
+    signCaption: `${exercise.name} in sign language`,
+    stepImages: exercise.instructions.map(() => null),
+    verified: false,
+  }
+})
 
 const rawCooldownDatabase = [
   {
@@ -291,6 +349,7 @@ const rawCooldownDatabase = [
 
 export const cooldownDatabase = rawCooldownDatabase.map((exercise) => ({
   ...exercise,
+  equipment: [],
   locations: exercise.environments,
   minLevel: 'Beginner',
   equipmentNeeded: null,
