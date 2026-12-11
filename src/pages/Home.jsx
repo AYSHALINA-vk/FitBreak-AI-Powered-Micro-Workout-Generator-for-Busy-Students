@@ -72,7 +72,7 @@ export default function Home({ onStart }) {
 
           <Card className="mt-6 w-full p-5 text-left sm:p-6">
             <ul className="space-y-4">
-              {highlights.map((highlight) => (
+              {highlights.map((highlight, index) => (
                 <li className="animate-fade-up animate-stagger flex items-center gap-3 text-lg font-medium leading-6 text-text" key={highlight} style={{ '--stagger': index + 3 }}>
                   <span className="grid size-8 shrink-0 place-items-center rounded-full bg-lime text-bg">
                     <Check aria-hidden="true" size={18} strokeWidth={3} />
